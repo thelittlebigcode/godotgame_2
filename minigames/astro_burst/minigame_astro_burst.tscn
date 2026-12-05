@@ -1,0 +1,692 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://minigames/astro_burst/minigame_astro_burst.gd" id="1_script"]
+[ext_resource type="Theme" path="res://core/launcher/retro_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://minigames/astro_burst/ship_preview_icon.gd" id="3_ship_preview"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_bar"]
+bg_color = Color(0.2392, 0.4353, 0.5569, 0.88)
+border_width_bottom = 2
+border_color = Color(0.498, 0.6863, 0.7686, 1)
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_btn"]
+bg_color = Color(0.498, 0.6863, 0.7686, 0.35)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7176, 0.8471, 0.7569, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_fill"]
+bg_color = Color(0.9137, 0.5294, 0.5529, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.2392, 0.4353, 0.5569, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.498, 0.6863, 0.7686, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cta_coral"]
+bg_color = Color(0.9137, 0.5294, 0.5529, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.9686, 0.9451, 0.8902, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_seafoam"]
+bg_color = Color(0.498, 0.6863, 0.7686, 0.4)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.7176, 0.8471, 0.7569, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_aqua"]
+bg_color = Color(0.7176, 0.8471, 0.7569, 0.3)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.9686, 0.9451, 0.8902, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MinigameAstroBurst" type="Node2D"]
+script = ExtResource("1_script")
+game_title = "ASTRO BURST '84"
+instruction_text = "¡ESQUIVA Y ROZA LAS BALAS!"
+initial_lives = 3
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(180, 320)
+zoom = Vector2(1.22, 1.22)
+
+[node name="Playfield" type="Node2D" parent="."]
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="HUD" type="Control" parent="HUDLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="AlarmFlash" type="ColorRect" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9137, 0.5294, 0.5529, 0.25)
+
+[node name="TopHUDPanel" type="PanelContainer" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 42.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_bar")
+
+[node name="HUDVBox" type="VBoxContainer" parent="HUDLayer/HUD/TopHUDPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="TopBar" type="HBoxContainer" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ScoreLabel" type="Label" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+text = "PTS 000000"
+
+[node name="MissionTimerLabel" type="Label" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
+theme_override_font_sizes/font_size = 9
+text = "M1 · 01:30"
+horizontal_alignment = 1
+
+[node name="PauseBtn" type="Button" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar"]
+custom_minimum_size = Vector2(24, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_hud_btn")
+text = "||"
+
+[node name="ExitBtn" type="Button" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar"]
+custom_minimum_size = Vector2(24, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_hud_btn")
+text = "X"
+
+[node name="SubBar" type="HBoxContainer" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WeaponLabel" type="Label" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/SubBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
+theme_override_font_sizes/font_size = 8
+text = "RAYO: NORMAL (0/3)"
+
+[node name="HyperHintLabel" type="Label" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/SubBar"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
+theme_override_font_sizes/font_size = 8
+text = "★ HYPER LISTO (2xTAP)"
+
+[node name="BossBox" type="VBoxContainer" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 46.0
+offset_right = -20.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="BossNameLabel" type="Label" parent="HUDLayer/HUD/BossBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
+theme_override_font_sizes/font_size = 8
+text = "FINAL BOSS: IRON VANGUARD"
+horizontal_alignment = 1
+
+[node name="BossBar" type="ProgressBar" parent="HUDLayer/HUD/BossBox"]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_boss_fill")
+value = 100.0
+show_percentage = false
+
+[node name="BannerLabel" type="Label" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -168.0
+offset_top = -65.0
+offset_right = 168.0
+offset_bottom = 45.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_colors/font_shadow_color = Color(0.2392, 0.4353, 0.5569, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 20
+text = "FINAL BOSS"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="GalaxyMapDimmer" type="ColorRect" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2392, 0.4353, 0.5569, 0.92)
+
+[node name="Center" type="CenterContainer" parent="HUDLayer/HUD/GalaxyMapDimmer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MapPanel" type="PanelContainer" parent="HUDLayer/HUD/GalaxyMapDimmer/Center"]
+custom_minimum_size = Vector2(300, 320)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/GalaxyMapDimmer/Center/MapPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MapTitle" type="Label" parent="HUDLayer/HUD/GalaxyMapDimmer/Center/MapPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 11
+text = "MAPA INTERGALÁCTICO"
+horizontal_alignment = 1
+
+[node name="MapCanvas" type="Control" parent="HUDLayer/HUD/GalaxyMapDimmer/Center/MapPanel/VBox"]
+custom_minimum_size = Vector2(260, 185)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MapStatusLabel" type="Label" parent="HUDLayer/HUD/GalaxyMapDimmer/Center/MapPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
+theme_override_font_sizes/font_size = 8
+text = "MISIÓN 1 COMPLETADA"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="NextMissionBtn" type="Button" parent="HUDLayer/HUD/GalaxyMapDimmer/Center/MapPanel/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxFlat_cta_coral")
+text = "SIGUIENTE MISIÓN"
+
+[node name="PauseDimmer" type="ColorRect" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2392, 0.4353, 0.5569, 0.7)
+
+[node name="Center" type="CenterContainer" parent="HUDLayer/HUD/PauseDimmer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PausePanel" type="PanelContainer" parent="HUDLayer/HUD/PauseDimmer/Center"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PauseDimmer/Center/PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PauseTitle" type="Label" parent="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 14
+text = "PAUSA"
+horizontal_alignment = 1
+
+[node name="ResumeBtn" type="Button" parent="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_cta_coral")
+text = "REANUDAR"
+
+[node name="RestartBtn" type="Button" parent="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_aqua")
+text = "REINICIAR"
+
+[node name="PauseExitBtn" type="Button" parent="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "SALIR AL MENÚ"
+
+[node name="ContinueDimmer" type="ColorRect" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2392, 0.4353, 0.5569, 0.72)
+
+[node name="Center" type="CenterContainer" parent="HUDLayer/HUD/ContinueDimmer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ContinuePanel" type="PanelContainer" parent="HUDLayer/HUD/ContinueDimmer/Center"]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ContinueTitle" type="Label" parent="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 16
+text = "¿CONTINUAR?"
+horizontal_alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
+theme_override_font_sizes/font_size = 26
+text = "10"
+horizontal_alignment = 1
+
+[node name="ContinuesLeftLabel" type="Label" parent="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
+theme_override_font_sizes/font_size = 8
+text = "CONTINUACIONES: 3 / 3"
+horizontal_alignment = 1
+
+[node name="ContinueScoreLabel" type="Label" parent="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+text = "SCORE: 000000"
+horizontal_alignment = 1
+
+[node name="ContinueBtn" type="Button" parent="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_cta_coral")
+text = "CONTINUAR"
+
+[node name="QuitBtn" type="Button" parent="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "SALIR"
+
+[node name="ShipSelectDimmer" type="ColorRect" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2392, 0.4353, 0.5569, 0.88)
+
+[node name="Center" type="CenterContainer" parent="HUDLayer/HUD/ShipSelectDimmer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ShipSelectPanel" type="PanelContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ShipSelectTitle" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 15
+text = "ELIGE TU NAVE"
+horizontal_alignment = 1
+
+[node name="ShipSelectSubtitle" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.8431, 0.7137, 1)
+theme_override_font_sizes/font_size = 8
+text = "CADA NAVE TIENE SU PROPIO DISPARO E HYPER RAYO"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Ship1Row" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Ship1Preview" type="Control" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship1Row"]
+custom_minimum_size = Vector2(46, 52)
+layout_mode = 2
+script = ExtResource("3_ship_preview")
+ship_id = 1
+
+[node name="Ship1Btn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship1Row"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxFlat_cta_coral")
+text = "NAVE 1 · NOVA SPREAD
+Bolitas · Hyper: Circular"
+
+[node name="Ship2Row" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Ship2Preview" type="Control" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship2Row"]
+custom_minimum_size = Vector2(46, 52)
+layout_mode = 2
+script = ExtResource("3_ship_preview")
+ship_id = 2
+
+[node name="Ship2Btn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship2Row"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "NAVE 2 · RAYO LÁSER
+Láseres · Hyper: Súper Láser"
+
+[node name="Ship3Row" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Ship3Preview" type="Control" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship3Row"]
+custom_minimum_size = Vector2(46, 52)
+layout_mode = 2
+script = ExtResource("3_ship_preview")
+ship_id = 3
+
+[node name="Ship3Btn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship3Row"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "NAVE 3 · ONDA SÓNICA
+Ondas · Hyper: Maremoto"
+
+[node name="BossTestLabel" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.8431, 0.7137, 1)
+theme_override_font_sizes/font_size = 8
+text = "TEST JEFES (TEMPORAL)"
+horizontal_alignment = 1
+
+[node name="BossTestRow" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="B1" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_cta_coral")
+text = "J1"
+
+[node name="B2" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "J2"
+
+[node name="B3" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "J3"
+
+[node name="B4" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "J4"
+
+[node name="B5" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "J5"
+
+[node name="B6" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "J6"
+
+[node name="B7" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "J7"
+
+[node name="GameOverDimmer" type="ColorRect" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2392, 0.4353, 0.5569, 0.72)
+
+[node name="Center" type="CenterContainer" parent="HUDLayer/HUD/GameOverDimmer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GameOverPanel" type="PanelContainer" parent="HUDLayer/HUD/GameOverDimmer/Center"]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GameOverTitle" type="Label" parent="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
+theme_override_font_sizes/font_size = 18
+text = "¡PERDISTE!"
+horizontal_alignment = 1
+
+[node name="LevelReachedLabel" type="Label" parent="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
+theme_override_font_sizes/font_size = 9
+text = "NIVEL ALCANZADO: 1 / 7"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 10
+text = "SCORE FINAL: 000000"
+horizontal_alignment = 1
+
+[node name="NewRecordLabel" type="Label" parent="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
+theme_override_font_sizes/font_size = 9
+text = "¡NUEVO RÉCORD!"
+horizontal_alignment = 1
+
+[node name="RetryBtn" type="Button" parent="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_cta_coral")
+text = "REINTENTAR"
+
+[node name="EjectBtn" type="Button" parent="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "EXPULSAR CARTUCHO"
+
+[connection signal="pressed" from="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar/PauseBtn" to="." method="_on_pause_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar/ExitBtn" to="." method="_on_exit_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/GalaxyMapDimmer/Center/MapPanel/VBox/NextMissionBtn" to="." method="_on_next_mission_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox/ResumeBtn" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox/RestartBtn" to="." method="_on_retry_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox/PauseExitBtn" to="." method="_on_exit_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/ContinueBtn" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/QuitBtn" to="." method="_on_continue_quit_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship1Row/Ship1Btn" to="." method="_on_ship_selected" binds= [1]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship2Row/Ship2Btn" to="." method="_on_ship_selected" binds= [2]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship3Row/Ship3Btn" to="." method="_on_ship_selected" binds= [3]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B1" to="." method="_on_test_boss_pressed" binds= [1]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B2" to="." method="_on_test_boss_pressed" binds= [2]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B3" to="." method="_on_test_boss_pressed" binds= [3]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B4" to="." method="_on_test_boss_pressed" binds= [4]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B5" to="." method="_on_test_boss_pressed" binds= [5]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B6" to="." method="_on_test_boss_pressed" binds= [6]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B7" to="." method="_on_test_boss_pressed" binds= [7]]
+[connection signal="pressed" from="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox/RetryBtn" to="." method="_on_retry_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox/EjectBtn" to="." method="_on_exit_pressed"]

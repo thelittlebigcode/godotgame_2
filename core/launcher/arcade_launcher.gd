@@ -1,0 +1,271 @@
+class_name ArcadeLauncher
+extends Control
+
+## Launcher Arcade Principal (Edición Synthwave '80s).
+## TV retro de los 80s fija al cambiar cartuchos, estática TV (~0.45s),
+## música MP3 por cartucho y navegación limpia entre juegos.
+
+const CARTRIDGES: Array[Dictionary] = [
+	{
+		"id": "astro_burst",
+		"channel": "CH-03",
+		"title": "ASTRO BURST '84",
+		"genre": "SHMUP · BULLET GRAZE",
+		"year": "1984",
+		"accent_color": Color(0.9137, 0.5294, 0.5529, 1.0), # Strawberry Pink #E9878D
+		"scene_path": "res://minigames/astro_burst/minigame_astro_burst.tscn",
+		"music_path": "res://assets/music/intro-cartucho-1.mp3",
+		"high_score": 0
+	},
+	{
+		"id": "neon_rebound",
+		"channel": "CH-04",
+		"title": "NEON REBOUND",
+		"genre": "ARCADE · PARRY & SMASH",
+		"year": "1986",
+		"accent_color": Color(0.4980, 0.6863, 0.7686, 1.0), # Sky Blue #7FAFC4
+		"scene_path": "res://minigames/neon_rebound/minigame_neon_rebound.tscn",
+		"music_path": "res://assets/music/intro-cartucho-2.mp3",
+		"high_score": 0
+	},
+	{
+		"id": "gravi_runner",
+		"channel": "CH-05",
+		"title": "GRAVI RUNNER",
+		"genre": "RUNNER · GRAVEDAD INVERSA",
+		"year": "1988",
+		"accent_color": Color(0.7176, 0.8471, 0.7569, 1.0), # Pistachio Green #B7D8C1
+		"scene_path": "res://minigames/gravi_runner/minigame_gravi_runner.tscn",
+		"music_path": "res://assets/music/intro-cartucho-3.mp3",
+		"high_score": 0
+	}
+]
+
+@onready var launcher_ui: Control = $SafeAreaRoot/LauncherUI
+@onready var minigame_container: Node2D = $MinigameContainer
+
+# Cabecera
+@onready var header_tv_icon: TextureRect = $SafeAreaRoot/LauncherUI/MainVBox/TopBar/HeaderTVIcon
+@onready var music_icon_rect: TextureRect = $SafeAreaRoot/LauncherUI/MainVBox/TopBar/MusicToggleRow/MusicIcon
+@onready var music_status_label: Label = $SafeAreaRoot/LauncherUI/MainVBox/TopBar/MusicToggleRow/MusicStatusLabel
+@onready var music_switch_btn: Button = $SafeAreaRoot/LauncherUI/MainVBox/TopBar/MusicToggleRow/MusicSwitch
+@onready var music_switch_knob: Panel = $SafeAreaRoot/LauncherUI/MainVBox/TopBar/MusicToggleRow/MusicSwitch/Knob
+
+# Zona de Cartucho / TV Retro 80s
+@onready var meta_pill: PanelContainer = $SafeAreaRoot/LauncherUI/MainVBox/MetaPill
+@onready var game_icon_rect: TextureRect = $SafeAreaRoot/LauncherUI/MainVBox/MetaPill/MetaRow/GameIcon
+@onready var cart_year_label: Label = $SafeAreaRoot/LauncherUI/MainVBox/MetaPill/MetaRow/YearGenreLabel
+@onready var cart_title_label: Label = $SafeAreaRoot/LauncherUI/MainVBox/TitleLabel
+
+@onready var monitor_frame: PanelContainer = $SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame
+@onready var screen_bezel: PanelContainer = $SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/ScreenBezel
+@onready var cartridge_preview: CartridgePreview = $SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/ScreenBezel/ScreenVBox/PreviewArea/CartridgePreview
+@onready var tv_static_overlay: ColorRect = $SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/ScreenBezel/ScreenVBox/PreviewArea/TVStaticOverlay
+@onready var no_signal_label: Label = $SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/ScreenBezel/ScreenVBox/PreviewArea/NoSignalLabel
+@onready var divider_top: ColorRect = $SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/ScreenBezel/ScreenVBox/Divider1
+@onready var cart_score_label: Label = $SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/ScreenBezel/ScreenVBox/HighScoreLabel
+
+# Controles inferiores
+@onready var prev_button: Button = $SafeAreaRoot/LauncherUI/MainVBox/SelectorRow/PrevButton
+@onready var next_button: Button = $SafeAreaRoot/LauncherUI/MainVBox/SelectorRow/NextButton
+@onready var page_indicator_label: Label = $SafeAreaRoot/LauncherUI/MainVBox/SelectorRow/PageIndicator
+@onready var play_button: Button = $SafeAreaRoot/LauncherUI/MainVBox/ActionButtons/PlayButton
+
+var current_index: int = 0
+var active_minigame: MinigameBase = null
+var is_transitioning: bool = false
+var high_scores: Dictionary = {}
+var _channel_switch_id: int = 0
+
+func _ready() -> void:
+	_apply_safe_area()
+	_setup_retro_icons()
+	RetroAudio.set_music_muted(SaveManager.music_muted)
+	_init_scores()
+	_update_cartridge_display(false)
+	_update_music_switch_visual()
+	tv_static_overlay.visible = false
+	no_signal_label.visible = false
+
+func _unhandled_input(event: InputEvent) -> void:
+	if active_minigame != null or is_transitioning:
+		return
+
+	if event.is_action_pressed("ui_left"):
+		_on_prev_pressed()
+	elif event.is_action_pressed("ui_right"):
+		_on_next_pressed()
+	elif event.is_action_pressed("ui_accept"):
+		_on_play_pressed()
+
+func _setup_retro_icons() -> void:
+	var sky: Color = Color(0.4980, 0.6863, 0.7686, 1.0)     # #7FAFC4
+	var vanilla: Color = Color(0.9686, 0.9451, 0.8902, 1.0) # #F7F1E3
+	var ocean: Color = Color(0.2392, 0.4353, 0.5569, 1.0)   # #3D6F8E
+	header_tv_icon.texture = RetroIcons.create_icon("crt", sky, ocean)
+	music_icon_rect.texture = RetroIcons.create_icon("music_on", vanilla)
+	prev_button.icon = RetroIcons.create_icon("prev", vanilla)
+	next_button.icon = RetroIcons.create_icon("next", vanilla)
+	play_button.icon = null
+
+func _apply_safe_area() -> void:
+	var safe_area: Rect2i = DisplayServer.get_display_safe_area()
+	var window_size: Vector2i = DisplayServer.window_get_size()
+	if window_size.x == 0 or window_size.y == 0:
+		return
+	var safe_root: Control = $SafeAreaRoot
+	var top_margin: float = float(safe_area.position.y) / float(window_size.y)
+	var bottom_margin: float = float(window_size.y - safe_area.end.y) / float(window_size.y)
+	safe_root.anchor_top = top_margin
+	safe_root.anchor_bottom = 1.0 - bottom_margin
+
+func _init_scores() -> void:
+	for cart in CARTRIDGES:
+		var id: String = cart["id"]
+		high_scores[id] = SaveManager.get_high_score(id)
+
+func _update_cartridge_display(trigger_static: bool = true) -> void:
+	var cart: Dictionary = CARTRIDGES[current_index]
+	var id: String = cart["id"]
+	var score: int = high_scores.get(id, 0)
+	var accent: Color = cart["accent_color"]
+
+	cart_year_label.text = "%s · %s" % [cart["year"], cart["genre"]]
+	cart_title_label.text = cart["title"]
+	cart_title_label.add_theme_color_override("font_color", Color(0.9686, 0.9451, 0.8902, 1.0))
+	cart_score_label.text = "HI-SCORE %06d" % score
+	page_indicator_label.text = "CARTUCHO %d / %d" % [current_index + 1, CARTRIDGES.size()]
+	game_icon_rect.texture = RetroIcons.create_icon(id, accent, Color(0.9686, 0.9451, 0.8902, 1.0))
+
+	var pill_style: StyleBoxFlat = meta_pill.get_theme_stylebox("panel") as StyleBoxFlat
+	if pill_style:
+		pill_style.border_color = accent
+	var bezel_style: StyleBoxFlat = screen_bezel.get_theme_stylebox("panel") as StyleBoxFlat
+	if bezel_style:
+		bezel_style.border_color = accent
+	divider_top.color = accent * Color(1, 1, 1, 0.55)
+
+	if trigger_static:
+		_play_channel_switch_static(cart["channel"], id, cart["music_path"])
+	else:
+		cartridge_preview.set_game(id)
+		RetroAudio.play_cartridge_music(cart["music_path"])
+
+func _play_channel_switch_static(channel_name: String, target_game_id: String, music_path: String) -> void:
+	_channel_switch_id += 1
+	var my_switch_id: int = _channel_switch_id
+
+	RetroAudio.stop_cartridge_music()
+	RetroAudio.play_tv_static()
+	tv_static_overlay.visible = true
+	no_signal_label.visible = true
+	no_signal_label.text = "%s\nNO SIGNAL" % channel_name
+
+	await get_tree().create_timer(0.45).timeout
+	if my_switch_id != _channel_switch_id:
+		return
+
+	tv_static_overlay.visible = false
+	no_signal_label.visible = false
+	cartridge_preview.set_game(target_game_id)
+	RetroAudio.play_cartridge_music(music_path, true)
+
+func _on_prev_pressed() -> void:
+	if is_transitioning:
+		return
+	Haptics.pulse_light()
+	current_index = posmod(current_index - 1, CARTRIDGES.size())
+	_update_cartridge_display(true)
+
+func _on_next_pressed() -> void:
+	if is_transitioning:
+		return
+	Haptics.pulse_light()
+	current_index = posmod(current_index + 1, CARTRIDGES.size())
+	_update_cartridge_display(true)
+
+func _on_music_switch_pressed() -> void:
+	Haptics.pulse_light()
+	RetroAudio.play_ui_click()
+	var muted: bool = RetroAudio.toggle_music_mute()
+	SaveManager.set_music_muted(muted)
+	_update_music_switch_visual()
+
+func _update_music_switch_visual() -> void:
+	var active: bool = not RetroAudio.is_music_muted
+	var bg: StyleBoxFlat = music_switch_btn.get_theme_stylebox("normal") as StyleBoxFlat
+	if bg:
+		bg.bg_color = Color(0.9137, 0.5294, 0.5529, 1.0) if active else Color(0.4980, 0.6863, 0.7686, 0.5)
+	music_switch_knob.position.x = 16.0 if active else 2.0
+	music_status_label.text = "SFX" if active else "MUTE"
+
+func _on_exit_game_pressed() -> void:
+	Haptics.pulse_medium()
+	RetroAudio.play_ui_click()
+	RetroAudio.stop_cartridge_music()
+	get_tree().quit()
+
+func _on_play_pressed() -> void:
+	if is_transitioning or active_minigame != null:
+		return
+	is_transitioning = true
+	play_button.disabled = true
+	Haptics.pulse_heavy()
+	RetroAudio.play_insert_jingle()
+
+	var tween: Tween = create_tween()
+	tween.tween_property(monitor_frame, "modulate:a", 0.15, 0.18)
+	await tween.finished
+
+	_launch_selected_minigame()
+
+func _launch_selected_minigame() -> void:
+	var cart: Dictionary = CARTRIDGES[current_index]
+	var scene_res: PackedScene = load(cart["scene_path"]) as PackedScene
+	if scene_res == null:
+		push_error("No se pudo cargar el minijuego: " + cart["scene_path"])
+		_restore_launcher()
+		return
+
+	active_minigame = scene_res.instantiate() as MinigameBase
+	if active_minigame == null:
+		push_error("La escena no hereda de MinigameBase: " + cart["scene_path"])
+		_restore_launcher()
+		return
+
+	active_minigame.minigame_completed.connect(_on_minigame_completed)
+	active_minigame.exit_requested.connect(_on_minigame_exit_requested)
+	minigame_container.add_child(active_minigame)
+
+	launcher_ui.visible = false
+	is_transitioning = false
+	RetroAudio.play_cartridge_music(cart["music_path"])
+	active_minigame.start_minigame()
+
+func _on_minigame_completed(_won: bool, final_score: int) -> void:
+	_record_score(final_score)
+	_exit_active_minigame()
+
+func _on_minigame_exit_requested() -> void:
+	if active_minigame:
+		_record_score(active_minigame.current_score)
+	_exit_active_minigame()
+
+func _record_score(score: int) -> void:
+	var cart_id: String = CARTRIDGES[current_index]["id"]
+	if SaveManager.update_high_score(cart_id, score):
+		high_scores[cart_id] = score
+
+func _exit_active_minigame() -> void:
+	RetroAudio.stop_cartridge_music()
+	if active_minigame:
+		active_minigame.queue_free()
+		active_minigame = null
+	_restore_launcher()
+
+func _restore_launcher() -> void:
+	launcher_ui.visible = true
+	play_button.disabled = false
+	monitor_frame.modulate.a = 1.0
+	_update_cartridge_display(false)
+	is_transitioning = false
