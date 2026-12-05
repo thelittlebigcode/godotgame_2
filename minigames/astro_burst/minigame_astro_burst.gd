@@ -55,13 +55,13 @@ const LEVEL_COLORS: Array[Color] = [
 ]
 
 const LEVEL_BG_COLORS: Array[Color] = [
-	Color(0.2392, 0.4353, 0.5569, 1.0), # Nivel 1: Ocean Blue
-	Color(0.4751, 0.2753, 0.2875, 1.0), # Nivel 2: Strawberry Dusk
-	Color(0.3229, 0.3812, 0.3406, 1.0), # Nivel 3: Pistachio Nebula
-	Color(0.4176, 0.3710, 0.3140, 1.0), # Nivel 4: Apricot Amber
-	Color(0.3237, 0.4461, 0.4996, 1.0), # Nivel 5: Sky Deep
-	Color(0.4500, 0.3400, 0.4800, 1.0), # Nivel 6: Ocean-Strawberry Blend
-	Color(0.0500, 0.0800, 0.1300, 1.0)  # Nivel 7: Oscuro Profundo (Final)
+	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 1: Espacio Oscuro
+	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 2: Espacio Oscuro
+	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 3: Espacio Oscuro
+	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 4: Espacio Oscuro
+	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 5: Espacio Oscuro
+	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 6: Espacio Oscuro
+	Color(0.0500, 0.0800, 0.1300, 1.0)  # Nivel 7: Espacio Oscuro
 ]
 
 const BOSS_NAMES: Array[String] = [
@@ -114,6 +114,9 @@ class EnemyData extends RefCounted:
 	var state_timer: float = 0.0
 	var from_side: int = 0 # 0=arriba, -1=izquierda, 1=derecha
 	var flash: float = 0.0
+	var hyper_warn_timer: float = 0.0
+	var hyper_beam_timer: float = 0.0
+	var hyper_cd: float = 4.5
 
 class BulletData extends RefCounted:
 	var pos: Vector2
@@ -650,6 +653,9 @@ class BossRig extends Node2D:
 
 @onready var pause_dimmer: ColorRect = $HUDLayer/HUD/PauseDimmer
 @onready var ship_select_dimmer: ColorRect = $HUDLayer/HUD/ShipSelectDimmer
+@onready var diff_escudero_btn: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/EscuderoBtn
+@onready var diff_caballero_btn: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/CaballeroBtn
+@onready var diff_guerrero_btn: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/GuerreroBtn
 @onready var continue_dimmer: ColorRect = $HUDLayer/HUD/ContinueDimmer
 @onready var countdown_label: Label = $HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/CountdownLabel
 @onready var continues_left_label: Label = $HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/ContinuesLeftLabel
@@ -667,6 +673,7 @@ var play_max: Vector2 = Vector2(328.0, 582.0)
 
 var player_pos: Vector2 = Vector2(180.0, 500.0)
 var player_tilt: float = 0.0
+var difficulty_level: int = 1 # 0=Escudero (Bajo), 1=Caballero (Medio), 2=Guerrero (Alto)
 var player_hp: int = MAX_HP
 var life_bar_timer: float = 0.0
 var invuln_timer: float = 0.0
@@ -797,8 +804,43 @@ func _open_ship_select(for_continue: bool) -> void:
 	is_ship_select = true
 	_ship_select_for_continue = for_continue
 	ship_select_dimmer.visible = true
+	_update_difficulty_buttons()
 	if playfield:
 		playfield.queue_redraw()
+
+func _on_difficulty_selected(diff_id: int) -> void:
+	difficulty_level = clampi(diff_id, 0, 2)
+	Haptics.pulse_light()
+	RetroAudio.play_ui_click()
+	_update_difficulty_buttons()
+
+func _update_difficulty_buttons() -> void:
+	var btns: Array[Button] = [diff_escudero_btn, diff_caballero_btn, diff_guerrero_btn]
+	for i in range(btns.size()):
+		var b: Button = btns[i]
+		if b == null:
+			continue
+		if i == difficulty_level:
+			b.modulate = Color(1.0, 1.0, 1.0, 1.0)
+			b.scale = Vector2(1.03, 1.03)
+		else:
+			b.modulate = Color(0.62, 0.70, 0.78, 0.80)
+			b.scale = Vector2.ONE
+
+func _get_diff_hp_mult() -> float:
+	return 0.75 if difficulty_level == 0 else (1.35 if difficulty_level == 2 else 1.0)
+
+func _get_diff_fire_cd_mult() -> float:
+	return 1.35 if difficulty_level == 0 else (0.78 if difficulty_level == 2 else 1.0)
+
+func _get_diff_bullet_spd_mult() -> float:
+	return 0.80 if difficulty_level == 0 else (1.22 if difficulty_level == 2 else 1.0)
+
+func _get_diff_spawn_mult() -> float:
+	return 1.25 if difficulty_level == 0 else (0.82 if difficulty_level == 2 else 1.0)
+
+func _get_diff_damage() -> int:
+	return 18 if difficulty_level == 0 else (35 if difficulty_level == 2 else HIT_DAMAGE)
 
 func _on_ship_selected(ship_id: int) -> void:
 	if not is_ship_select:
@@ -814,7 +856,17 @@ func _on_ship_selected(ship_id: int) -> void:
 		continues_left -= 1
 		player_hp = MAX_HP
 		life_bar_timer = 3.0
-		invuln_timer = 2.5
+		shield_timer = 3.0
+		invuln_timer = 0.0
+		beam_tier = 1
+		beam_timer = 0.0
+		weapon_items = 0
+		graze_charge = 0.0
+		hyper_active_timer = 0.0
+		_hyper_burst_cd = 0.0
+		player_pos = Vector2((play_min.x + play_max.x) * 0.5, play_max.y - 52.0)
+		_has_touch_target = false
+		player_bullets.clear()
 		enemy_bullets.clear()
 		is_active = true
 		_update_hud()
@@ -837,6 +889,18 @@ func _on_test_boss_pressed(boss_lvl: int) -> void:
 	boss_warning_timer = 0.0
 	_spawn_boss()
 	_show_banner("FINAL BOSS %d\n%s" % [target_lvl, BOSS_NAMES[target_lvl - 1]], COL_STRAWBERRY, 1.8, 18)
+	_update_hud()
+
+func _on_test_level_pressed(lvl: int) -> void:
+	if not is_ship_select:
+		return
+	Haptics.pulse_medium()
+	RetroAudio.play_ui_click()
+	is_ship_select = false
+	ship_select_dimmer.visible = false
+	is_active = true
+	var target_lvl: int = clampi(lvl, 1, MAX_LEVELS)
+	_start_level(target_lvl)
 	_update_hud()
 
 func on_game_reset() -> void:
@@ -1297,7 +1361,7 @@ func _handle_level_and_spawning(delta: float) -> void:
 	spawn_timer -= delta
 	if spawn_timer <= 0.0:
 		var lvl_factor: float = float(current_level - 1) / float(MAX_LEVELS - 1)
-		spawn_timer = lerpf(1.15, 0.55, lvl_factor)
+		spawn_timer = lerpf(1.15, 0.55, lvl_factor) * _get_diff_spawn_mult()
 		_spawn_wave_by_role()
 
 func _spawn_wave_by_role() -> void:
@@ -1386,7 +1450,10 @@ func _spawn_enemy(etype: EnemyType, start_pos: Vector2, from_side: int = 0) -> v
 			e.speed = 70.0
 			e.fire_cd = maxf(1.0, 1.7 - float(lvl_hp) * 0.1)
 
+	e.hp = maxi(1, int(round(float(e.hp) * _get_diff_hp_mult())))
+	e.fire_cd *= _get_diff_fire_cd_mult()
 	e.fire_timer = randf_range(0.35, e.fire_cd)
+	e.hyper_cd = randf_range(3.0, 6.2)
 	enemies.append(e)
 
 func _clear_boss_rig() -> void:
@@ -1400,7 +1467,7 @@ func _spawn_boss() -> void:
 	boss.pos = Vector2((play_min.x + play_max.x) * 0.5, play_min.y - 48.0)
 	boss.target_pos = Vector2((play_min.x + play_max.x) * 0.5, play_min.y + 100.0)
 	# Jefes imponentes con mucha resistencia incluso contra Rayo Super
-	boss.max_hp = 650 + (current_level - 1) * 200
+	boss.max_hp = maxi(100, int(round(float(650 + (current_level - 1) * 200) * _get_diff_hp_mult())))
 	boss.hp = boss.max_hp
 	boss.fire_timer = 1.0
 
@@ -1460,7 +1527,7 @@ func _update_boss(delta: float) -> void:
 				boss.hyper_beam_timer = maxf(0.0, boss.hyper_beam_timer - delta)
 				for side_x in b_offs:
 					var bx: float = boss.pos.x + side_x
-					if invuln_timer <= 0.0 and shield_timer <= 0.0 and player_pos.y > boss.pos.y + 8.0 and absf(player_pos.x - bx) <= 13.0:
+					if invuln_timer <= 0.0 and shield_timer <= 0.0 and hyper_active_timer <= 0.0 and player_pos.y > boss.pos.y + 8.0 and absf(player_pos.x - bx) <= 13.0:
 						_damage_player()
 						break
 			elif boss.hyper_warn_timer > 0.0:
@@ -1499,15 +1566,15 @@ func _update_boss(delta: float) -> void:
 				_defeat_boss()
 				return
 
-	if invuln_timer <= 0.0 and boss.pos.distance_to(player_pos) <= 30.0 + PLAYER_HIT_RADIUS:
+	if invuln_timer <= 0.0 and shield_timer <= 0.0 and hyper_active_timer <= 0.0 and boss.pos.distance_to(player_pos) <= 30.0 + PLAYER_HIT_RADIUS:
 		_damage_player()
 
 func _fire_boss_pattern() -> void:
 	var low_hp: bool = boss.hp <= int(boss.max_hp * 0.45)
 	boss.pattern_step = (boss.pattern_step + 1) % 3
 	var origin: Vector2 = boss.pos + Vector2(0, 20.0)
-	var spd_mult: float = 1.0 + float(boss.level - 1) * 0.09
-	var base_cd: float = maxf(0.58, 0.96 - float(boss.level - 1) * 0.05)
+	var spd_mult: float = (1.0 + float(boss.level - 1) * 0.09) * _get_diff_bullet_spd_mult()
+	var base_cd: float = maxf(0.58, 0.96 - float(boss.level - 1) * 0.05) * _get_diff_fire_cd_mult()
 	boss.fire_timer = (base_cd * 0.72) if low_hp else base_cd
 	if boss_rig != null:
 		boss_rig.trigger_recoil()
@@ -1702,13 +1769,23 @@ func _update_stars(delta: float) -> void:
 			s.pos.y = play_min.y - 4.0
 			s.pos.x = randf_range(play_min.x, play_max.x)
 
+func _swap_remove(arr: Array, idx: int) -> void:
+	var last: int = arr.size() - 1
+	if idx < last:
+		arr[idx] = arr[last]
+	arr.pop_back()
+
 func _update_player_bullets(delta: float) -> void:
+	var min_x: float = play_min.x - 24.0
+	var max_x: float = play_max.x + 24.0
+	var min_y: float = play_min.y - 24.0
+	var max_y: float = play_max.y + 24.0
 	for i in range(player_bullets.size() - 1, -1, -1):
 		var b: PlayerBulletData = player_bullets[i]
 		b.age += delta
 		b.pos += b.vel * delta
-		if b.pos.y < play_min.y - 24.0 or b.pos.y > play_max.y + 24.0 or b.pos.x < play_min.x - 24.0 or b.pos.x > play_max.x + 24.0:
-			player_bullets.remove_at(i)
+		if b.pos.y < min_y or b.pos.y > max_y or b.pos.x < min_x or b.pos.x > max_x:
+			_swap_remove(player_bullets, i)
 
 func _update_enemies(delta: float) -> void:
 	for i in range(enemies.size() - 1, -1, -1):
@@ -1717,7 +1794,10 @@ func _update_enemies(delta: float) -> void:
 
 		match e.type:
 			EnemyType.PAWN:
+				# Avance táctico en zigzag suave propio del soldado mecha
 				e.pos.y += e.speed * delta
+				e.pos.x += sin(elapsed_time * 3.2 + e.phase) * 32.0 * delta
+				e.pos.x = clampf(e.pos.x, play_min.x + 16.0, play_max.x - 16.0)
 			EnemyType.SQUAD:
 				if e.from_side != 0:
 					e.pos += e.vel * delta
@@ -1798,12 +1878,30 @@ func _update_enemies(delta: float) -> void:
 				e.fire_timer = e.fire_cd
 				_fire_enemy_pattern(e)
 
+		# Desde el nivel 4, todos los enemigos tienen ataque de hyper-rayo con aviso
+		if current_level >= 4:
+			if e.hyper_beam_timer > 0.0:
+				e.hyper_beam_timer = maxf(0.0, e.hyper_beam_timer - delta)
+				if invuln_timer <= 0.0 and shield_timer <= 0.0 and hyper_active_timer <= 0.0 and player_pos.y > e.pos.y + 6.0 and absf(player_pos.x - e.pos.x) <= 8.0:
+					_damage_player()
+			elif e.hyper_warn_timer > 0.0:
+				e.hyper_warn_timer -= delta
+				if e.hyper_warn_timer <= 0.0:
+					e.hyper_warn_timer = 0.0
+					e.hyper_beam_timer = 1.1
+			elif e.pos.y > play_min.y + 16.0 and e.pos.y < play_max.y - 140.0:
+				e.hyper_cd -= delta
+				if e.hyper_cd <= 0.0:
+					e.hyper_warn_timer = 0.9
+					e.hyper_cd = randf_range(5.5, 8.5)
+
 		var hit_radius: float = 20.0 if e.type == EnemyType.FORTRESS else 12.0
 		var destroyed: bool = false
 		for b_idx in range(player_bullets.size() - 1, -1, -1):
 			var pb: PlayerBulletData = player_bullets[b_idx]
-			if pb.pos.distance_to(e.pos) <= hit_radius + pb.hit_radius:
-				player_bullets.remove_at(b_idx)
+			var r_sum: float = hit_radius + pb.hit_radius
+			if pb.pos.distance_squared_to(e.pos) <= r_sum * r_sum:
+				_swap_remove(player_bullets, b_idx)
 				e.hp -= 1
 				e.flash = 1.0
 				if e.hp <= 0:
@@ -1813,17 +1911,18 @@ func _update_enemies(delta: float) -> void:
 		if destroyed:
 			continue
 
-		if invuln_timer <= 0.0 and e.pos.distance_to(player_pos) <= hit_radius + PLAYER_HIT_RADIUS:
+		var contact_r: float = hit_radius + PLAYER_HIT_RADIUS
+		if invuln_timer <= 0.0 and shield_timer <= 0.0 and hyper_active_timer <= 0.0 and e.pos.distance_squared_to(player_pos) <= contact_r * contact_r:
 			_destroy_enemy(i)
 			_damage_player()
 			continue
 
 		if e.pos.y > play_max.y + 45.0 or e.pos.y < play_min.y - 55.0 or e.pos.x < play_min.x - 65.0 or e.pos.x > play_max.x + 65.0:
-			enemies.remove_at(i)
+			_swap_remove(enemies, i)
 
 func _fire_enemy_pattern(e: EnemyData) -> void:
 	var origin: Vector2 = e.pos + Vector2(0, 8.0)
-	var spd_mult: float = 1.0 + float(current_level - 1) * 0.08
+	var spd_mult: float = (1.0 + float(current_level - 1) * 0.08) * _get_diff_bullet_spd_mult()
 	match e.type:
 		EnemyType.PAWN, EnemyType.SQUAD:
 			enemy_bullets.append(BulletData.new(origin, Vector2(0, 165.0 * spd_mult)))
@@ -1987,22 +2086,31 @@ func _collect_powerup(pu: PowerUpData) -> void:
 	_update_hud()
 
 func _update_enemy_bullets(delta: float) -> void:
+	var shield_or_hyper: bool = shield_timer > 0.0 or hyper_active_timer > 0.0
+	var can_hit_player: bool = invuln_timer <= 0.0 and not shield_or_hyper
+	var graze_sq: float = PLAYER_GRAZE_RADIUS * PLAYER_GRAZE_RADIUS
+	var min_x: float = play_min.x - 18.0
+	var max_x: float = play_max.x + 18.0
+	var min_y: float = play_min.y - 18.0
+	var max_y: float = play_max.y + 18.0
 	for i in range(enemy_bullets.size() - 1, -1, -1):
 		var b: BulletData = enemy_bullets[i]
 		b.pos += b.vel * delta
 
-		var dist: float = b.pos.distance_to(player_pos)
-		if shield_timer > 0.0 and dist <= 22.0:
-			enemy_bullets.remove_at(i)
-			_spawn_explosion(b.pos, COL_PISTACHIO, 4)
+		var dist_sq: float = b.pos.distance_squared_to(player_pos)
+		if shield_or_hyper and dist_sq <= 576.0:
+			_swap_remove(enemy_bullets, i)
+			_spawn_explosion(b.pos, COL_VANILLA if hyper_active_timer > 0.0 else COL_PISTACHIO, 4)
 			continue
 
-		if invuln_timer <= 0.0 and shield_timer <= 0.0 and dist <= PLAYER_HIT_RADIUS + b.radius * 0.65:
-			enemy_bullets.remove_at(i)
-			_damage_player()
-			continue
+		if can_hit_player:
+			var hit_r: float = PLAYER_HIT_RADIUS + b.radius * 0.65
+			if dist_sq <= hit_r * hit_r:
+				_swap_remove(enemy_bullets, i)
+				_damage_player()
+				continue
 
-		if not b.grazed and dist <= PLAYER_GRAZE_RADIUS:
+		if not b.grazed and dist_sq <= graze_sq:
 			b.grazed = true
 			add_score(25)
 			graze_charge = minf(100.0, graze_charge + 14.0)
@@ -2011,8 +2119,8 @@ func _update_enemy_bullets(delta: float) -> void:
 			Haptics.pulse_light()
 			_update_hud()
 
-		if b.pos.x < play_min.x - 18.0 or b.pos.x > play_max.x + 18.0 or b.pos.y < play_min.y - 18.0 or b.pos.y > play_max.y + 18.0:
-			enemy_bullets.remove_at(i)
+		if b.pos.x < min_x or b.pos.x > max_x or b.pos.y < min_y or b.pos.y > max_y:
+			_swap_remove(enemy_bullets, i)
 
 func _activate_hyper_beam() -> void:
 	graze_charge = 0.0
@@ -2029,7 +2137,7 @@ func _update_hyper_beam(delta: float) -> void:
 	hyper_active_timer -= delta
 
 	if selected_ship == 1:
-		# Nave 1 Hyper: Expulsar gran cantidad de bolitas en forma circular
+		# Nave 1 Hyper: Expulsar gran cantidad de bolitas en forma circular y eliminar disparos enemigos
 		_hyper_burst_cd -= delta
 		if _hyper_burst_cd <= 0.0:
 			_hyper_burst_cd = 0.14
@@ -2039,6 +2147,18 @@ func _update_hyper_beam(delta: float) -> void:
 				var ang: float = (TAU / float(count)) * float(k) + offset_ang
 				var col: Color = COL_VANILLA if k % 2 == 0 else COL_APRICOT
 				player_bullets.append(PlayerBulletData.new(player_pos, Vector2(cos(ang), sin(ang)) * 420.0, col, 4.2, 0, 4.0))
+
+		for i in range(enemy_bullets.size() - 1, -1, -1):
+			var eb: BulletData = enemy_bullets[i]
+			var cleared: bool = eb.pos.distance_squared_to(player_pos) <= 1936.0
+			if not cleared:
+				for pb in player_bullets:
+					if pb.kind == 0 and pb.hit_radius >= 4.0 and pb.pos.distance_squared_to(eb.pos) <= 169.0:
+						cleared = true
+						break
+			if cleared:
+				_spawn_explosion(eb.pos, COL_VANILLA, 3)
+				_swap_remove(enemy_bullets, i)
 	elif selected_ship == 2:
 		# Nave 2 Hyper: Súper Láser vertical continuo (el hyper rayo original)
 		var beam_half_w: float = 24.0
@@ -2060,7 +2180,7 @@ func _update_hyper_beam(delta: float) -> void:
 			var b: BulletData = enemy_bullets[i]
 			if b.pos.y < player_pos.y and absf(b.pos.x - player_pos.x) <= beam_half_w:
 				_spawn_explosion(b.pos, COL_VANILLA, 3)
-				enemy_bullets.remove_at(i)
+				_swap_remove(enemy_bullets, i)
 	else:
 		# Nave 3 Hyper: Gran cantidad de rayos ondulares semicirculares
 		_hyper_burst_cd -= delta
@@ -2071,12 +2191,24 @@ func _update_hyper_beam(delta: float) -> void:
 				var col: Color = COL_VANILLA if k == 0 else COL_APRICOT
 				player_bullets.append(PlayerBulletData.new(player_pos + Vector2(float(k) * 8.0, -10.0), Vector2(cos(ang), sin(ang)) * 470.0, col, 22.0, 2, 22.0))
 
+		for i in range(enemy_bullets.size() - 1, -1, -1):
+			var eb: BulletData = enemy_bullets[i]
+			var cleared: bool = eb.pos.distance_squared_to(player_pos) <= 1024.0
+			if not cleared:
+				for pb in player_bullets:
+					if pb.kind == 2 and pb.pos.distance_squared_to(eb.pos) <= 400.0:
+						cleared = true
+						break
+			if cleared:
+				_spawn_explosion(eb.pos, COL_VANILLA, 3)
+				_swap_remove(enemy_bullets, i)
+
 func _damage_player() -> void:
-	if shield_timer > 0.0:
+	if shield_timer > 0.0 or hyper_active_timer > 0.0:
 		return
 	invuln_timer = 1.5
 	life_bar_timer = 3.0
-	player_hp = maxi(0, player_hp - HIT_DAMAGE)
+	player_hp = maxi(0, player_hp - _get_diff_damage())
 	RetroAudio.play_hit()
 	Haptics.pulse_heavy()
 	_add_shake(0.6)
@@ -2092,6 +2224,11 @@ func _trigger_slowmo_death() -> void:
 	is_active = false
 	is_dying = true
 	death_slowmo_timer = 1.85
+	hyper_active_timer = 0.0
+	_hyper_burst_cd = 0.0
+	graze_charge = 0.0
+	if RetroAudio.hyper_player and RetroAudio.hyper_player.playing:
+		RetroAudio.hyper_player.stop()
 	_add_shake(0.9)
 	RetroAudio.play_explosion()
 
@@ -2190,7 +2327,8 @@ func _hit_stop(duration: float) -> void:
 		jm.call("hit_stop", duration)
 
 func _spawn_explosion(pos: Vector2, col: Color, count: int, max_spd: float = 160.0, max_life: float = 0.38, sz: float = 3.0) -> void:
-	for i in range(count):
+	var budget: int = mini(count, maxi(0, 180 - particles.size()))
+	for i in range(budget):
 		var ang: float = randf() * TAU
 		var spd: float = randf_range(35.0, max_spd)
 		particles.append(ParticleData.new(
@@ -2207,7 +2345,7 @@ func _update_particles(delta: float) -> void:
 		p.pos += p.vel * delta
 		p.life -= delta
 		if p.life <= 0.0:
-			particles.remove_at(i)
+			_swap_remove(particles, i)
 
 func _update_timer_label() -> void:
 	if not mission_timer_label:
@@ -2344,10 +2482,12 @@ func _on_playfield_draw() -> void:
 		_draw_enemy(e, lvl_col)
 
 	var orb_pulse: float = 0.85 + 0.2 * sin(elapsed_time * 18.0)
+	var col_tail := Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, 0.4)
+	var col_glow := Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, 0.25)
 	for b in enemy_bullets:
 		var tail_dir: Vector2 = -b.vel.normalized() if b.vel.length_squared() > 1.0 else Vector2.UP
-		playfield.draw_line(b.pos, b.pos + tail_dir * 8.0, Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, 0.4), b.radius * 1.4)
-		playfield.draw_circle(b.pos, b.radius * 1.9 * orb_pulse, Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, 0.25))
+		playfield.draw_line(b.pos, b.pos + tail_dir * 8.0, col_tail, b.radius * 1.4)
+		playfield.draw_circle(b.pos, b.radius * 1.9 * orb_pulse, col_glow)
 		playfield.draw_circle(b.pos, b.radius * 1.15, COL_STRAWBERRY)
 		playfield.draw_circle(b.pos, b.radius * 0.55, COL_VANILLA)
 
@@ -2477,37 +2617,147 @@ func _init_pixel_sprites() -> void:
 		"................"
 	], ship_pal)
 
-func _draw_enemy(e: EnemyData, lvl_col: Color) -> void:
+func _draw_enemy(e: EnemyData, _lvl_col: Color) -> void:
 	var pos: Vector2 = e.pos
-	var col: Color = COL_VANILLA if e.flash > 0.2 else lvl_col
+	var flash: bool = e.flash > 0.2
+	var core_pulse: float = 0.8 + 0.25 * sin(elapsed_time * 10.0 + e.phase)
+	var firing_soon: bool = e.fire_timer < 0.20 and e.type != EnemyType.KAMIKAZE
+	var flame_h: float = 4.0 + float(int(elapsed_time * 24.0) % 4)
+	var lvl: int = clampi(current_level, 1, MAX_LEVELS)
+
+	# Opción B mejorada: Paletas de alto contraste y armonía por cada nivel
+	var prim: Color = COL_SKY
+	var sec: Color = COL_VANILLA
+	var core_base: Color = COL_STRAWBERRY
+	var flash_col: Color = COL_VANILLA
+	var fill_solid: bool = true
+	match lvl:
+		1: # Sector Orión: Cielo + Vainilla + Coral
+			prim = COL_SKY
+			sec = COL_VANILLA
+			core_base = COL_STRAWBERRY
+		2: # Sector Tóxico: Pistacho + Cielo + Ámbar
+			prim = COL_PISTACHIO
+			sec = COL_SKY
+			core_base = COL_APRICOT
+		3: # Sector Solar: Ámbar + Vainilla + Coral
+			prim = COL_APRICOT
+			sec = COL_VANILLA
+			core_base = COL_STRAWBERRY
+		4: # Sector Escarcha: Vainilla + Cielo + Pistacho (flash coral)
+			prim = COL_VANILLA
+			sec = COL_SKY
+			core_base = COL_PISTACHIO
+			flash_col = COL_STRAWBERRY
+		5: # Sector Fantasma: Vector hueco Pistacho + Vainilla + Coral
+			prim = COL_PISTACHIO
+			sec = COL_VANILLA
+			core_base = COL_STRAWBERRY
+			fill_solid = false
+		6: # Sector Carmesí: Coral + Ámbar + Vainilla
+			prim = COL_STRAWBERRY
+			sec = COL_APRICOT
+			core_base = COL_VANILLA
+		7: # Abismo Final: Ámbar Imperial + Coral + Vainilla + anillo Cielo
+			prim = COL_APRICOT
+			sec = COL_STRAWBERRY
+			core_base = COL_VANILLA
+
+	var c_prim: Color = flash_col if flash else prim
+	var c_sec: Color = flash_col if flash else sec
+	var c_core: Color = COL_VANILLA if firing_soon else core_base
+	var hull_fill: Color = flash_col if flash else COL_OCEAN
 
 	match e.type:
 		EnemyType.PAWN:
-			playfield.draw_rect(Rect2(pos - Vector2(8, 6), Vector2(16, 12)), col)
-			playfield.draw_rect(Rect2(pos - Vector2(3, 2), Vector2(6, 4)), COL_VANILLA)
+			var wing_spread: float = 10.0 + sin(elapsed_time * 5.0 + e.phase) * 2.5
+			playfield.draw_rect(Rect2(pos + Vector2(-2.0, -10.0 - flame_h), Vector2(4.0, flame_h)), c_sec)
+			playfield.draw_rect(Rect2(pos - Vector2(wing_spread + 4.0, 4.0), Vector2(5.0, 9.0)), c_prim, fill_solid, 1.5)
+			playfield.draw_rect(Rect2(pos + Vector2(wing_spread - 1.0, -4.0), Vector2(5.0, 9.0)), c_prim, fill_solid, 1.5)
+			if fill_solid:
+				playfield.draw_rect(Rect2(pos - Vector2(8.0, 7.0), Vector2(16.0, 14.0)), hull_fill)
+			playfield.draw_rect(Rect2(pos - Vector2(6.5, 5.5), Vector2(13.0, 11.0)), c_sec, false, 1.5)
+			playfield.draw_rect(Rect2(pos - Vector2(3.5 * core_pulse, 3.5 * core_pulse), Vector2(7.0 * core_pulse, 7.0 * core_pulse)), c_core)
 		EnemyType.KAMIKAZE:
-			var k_col: Color = COL_VANILLA if (e.state == 1 and int(elapsed_time * 24.0) % 2 == 0) else col
-			playfield.draw_rect(Rect2(pos - Vector2(10, 4), Vector2(20, 6)), k_col)
-			playfield.draw_rect(Rect2(pos - Vector2(3, 8), Vector2(6, 18)), k_col)
-		EnemyType.FORTRESS:
-			playfield.draw_rect(Rect2(pos - Vector2(20, 13), Vector2(40, 26)), COL_PISTACHIO)
-			playfield.draw_rect(Rect2(pos - Vector2(14, 9), Vector2(28, 18)), col)
-			playfield.draw_rect(Rect2(pos - Vector2(5, 4), Vector2(10, 8)), COL_VANILLA)
+			var blink_white: bool = flash or (e.state == 1 and int(elapsed_time * 24.0) % 2 == 0)
+			var k_col: Color = COL_VANILLA if blink_white else prim
+			var k_trim: Color = COL_VANILLA if blink_white else sec
+			var rot: float = elapsed_time * (7.0 if e.state == 1 else 3.0) + e.phase
+			playfield.draw_arc(pos, 13.0, rot, rot + PI * 1.35, 16, Color(k_trim.r, k_trim.g, k_trim.b, 0.75), 1.8)
+			if e.state == 1:
+				playfield.draw_rect(Rect2(pos + Vector2(-2.0, -13.0 - flame_h), Vector2(4.0, flame_h + 2.0)), COL_STRAWBERRY)
+			playfield.draw_rect(Rect2(pos - Vector2(10.0, 3.0), Vector2(20.0, 6.0)), k_trim, fill_solid, 1.5)
+			playfield.draw_rect(Rect2(pos - Vector2(3.5, 9.0), Vector2(7.0, 19.0)), k_col, fill_solid, 1.5)
+			playfield.draw_rect(Rect2(pos - Vector2(2.0, 2.0), Vector2(4.0, 4.0)), COL_VANILLA)
 		EnemyType.SQUAD:
-			playfield.draw_rect(Rect2(pos - Vector2(7, 5), Vector2(14, 10)), col)
-			playfield.draw_rect(Rect2(pos - Vector2(11, -1), Vector2(22, 4)), COL_SKY)
+			var tip_on: bool = int(elapsed_time * 8.0 + e.phase) % 2 == 0
+			playfield.draw_rect(Rect2(pos - Vector2(12.0, 1.0), Vector2(24.0, 4.0)), c_prim, fill_solid, 1.5)
+			if fill_solid:
+				playfield.draw_rect(Rect2(pos - Vector2(7.0, 6.0), Vector2(14.0, 10.0)), hull_fill)
+			playfield.draw_rect(Rect2(pos - Vector2(5.5, 4.5), Vector2(11.0, 7.0)), c_sec, false, 1.5)
+			playfield.draw_rect(Rect2(pos - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), c_core)
+			if tip_on:
+				playfield.draw_rect(Rect2(pos + Vector2(-13.0, -2.0), Vector2(3.0, 3.0)), c_sec)
+				playfield.draw_rect(Rect2(pos + Vector2(10.0, -2.0), Vector2(3.0, 3.0)), c_sec)
 		EnemyType.DASHER:
-			playfield.draw_rect(Rect2(pos - Vector2(4, 10), Vector2(8, 20)), col)
-			playfield.draw_rect(Rect2(pos - Vector2(12, 2), Vector2(24, 5)), COL_VANILLA)
+			playfield.draw_rect(Rect2(pos + Vector2(-10.0, -8.0 - flame_h), Vector2(3.5, flame_h)), COL_STRAWBERRY)
+			playfield.draw_rect(Rect2(pos + Vector2(6.5, -8.0 - flame_h), Vector2(3.5, flame_h)), COL_STRAWBERRY)
+			playfield.draw_rect(Rect2(pos - Vector2(11.0, 6.0), Vector2(5.0, 14.0)), c_sec, fill_solid, 1.5)
+			playfield.draw_rect(Rect2(pos + Vector2(6.0, -6.0), Vector2(5.0, 14.0)), c_sec, fill_solid, 1.5)
+			playfield.draw_rect(Rect2(pos - Vector2(5.0, 10.0), Vector2(10.0, 20.0)), c_prim, fill_solid, 1.5)
+			playfield.draw_rect(Rect2(pos - Vector2(2.0, 3.0), Vector2(4.0, 8.0)), COL_VANILLA)
 		EnemyType.SNIPER:
-			playfield.draw_rect(Rect2(pos - Vector2(12, 6), Vector2(24, 10)), col)
-			playfield.draw_rect(Rect2(pos + Vector2(-2, 4), Vector2(4, 10)), COL_STRAWBERRY)
+			var ring_rot: float = elapsed_time * 2.5 + e.phase
+			playfield.draw_rect(Rect2(pos - Vector2(13.0, 6.0), Vector2(26.0, 10.0)), c_prim, fill_solid, 1.5)
+			if fill_solid:
+				playfield.draw_rect(Rect2(pos - Vector2(9.0, 4.0), Vector2(18.0, 6.0)), hull_fill)
+			playfield.draw_arc(pos - Vector2(0.0, 1.0), 10.0, ring_rot, ring_rot + PI * 1.4, 14, c_sec, 1.5)
+			playfield.draw_rect(Rect2(pos + Vector2(-2.5, 4.0), Vector2(5.0, 12.0)), c_core)
+			playfield.draw_circle(pos + Vector2(0.0, 16.0), 3.0 if firing_soon else 1.8, COL_VANILLA)
+		EnemyType.FORTRESS:
+			var sh_rot: float = -elapsed_time * 2.2 + e.phase
+			playfield.draw_rect(Rect2(pos - Vector2(21.0, 14.0), Vector2(42.0, 28.0)), c_prim, fill_solid, 1.8)
+			if fill_solid:
+				playfield.draw_rect(Rect2(pos - Vector2(16.0, 10.0), Vector2(32.0, 20.0)), hull_fill)
+			playfield.draw_rect(Rect2(pos - Vector2(13.0, 7.0), Vector2(26.0, 14.0)), c_sec, false, 2.0)
+			playfield.draw_arc(pos, 18.0, sh_rot, sh_rot + PI * 1.25, 18, c_sec, 2.2)
+			for px in [-7.0, 7.0]:
+				playfield.draw_circle(pos + Vector2(px, 1.0), 3.5 * core_pulse, c_core)
 
-	if current_level >= 3:
-		playfield.draw_rect(Rect2(pos - Vector2(10, 8), Vector2(3, 3)), COL_VANILLA)
-		playfield.draw_rect(Rect2(pos + Vector2(7, -8), Vector2(3, 3)), COL_VANILLA)
-	if current_level >= 5:
-		playfield.draw_rect(Rect2(pos - Vector2(12, 0), Vector2(24, 2)), Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, 0.7))
+	# Motivo geométrico distintivo por sector (Niveles 2..7)
+	var span: float = 22.0 if e.type == EnemyType.FORTRESS else 12.0
+	match lvl:
+		2: # Antenas tóxicas superiores
+			playfield.draw_rect(Rect2(pos + Vector2(-span * 0.65, -12.0), Vector2(3.0, 5.0)), c_prim)
+			playfield.draw_rect(Rect2(pos + Vector2(span * 0.65 - 3.0, -12.0), Vector2(3.0, 5.0)), c_prim)
+		3: # Aletas solares laterales anchas
+			playfield.draw_rect(Rect2(pos + Vector2(-span - 4.0, -2.0), Vector2(4.0, 6.0)), c_prim)
+			playfield.draw_rect(Rect2(pos + Vector2(span, -2.0), Vector2(4.0, 6.0)), c_prim)
+		4: # Cristales de escarcha en las esquinas
+			playfield.draw_circle(pos + Vector2(-span, -6.0), 2.5, COL_VANILLA)
+			playfield.draw_circle(pos + Vector2(span, -6.0), 2.5, COL_VANILLA)
+		5: # Aura espectral hueca rotatoria
+			var g_rot: float = elapsed_time * 3.5 + e.phase
+			playfield.draw_arc(pos, span + 4.0, g_rot, g_rot + PI * 0.85, 12, Color(COL_VANILLA.r, COL_VANILLA.g, COL_VANILLA.b, 0.55), 1.4)
+		6: # Cuernos carmesí de ataque hacia abajo
+			playfield.draw_rect(Rect2(pos + Vector2(-span * 0.75, 4.0), Vector2(3.0, 8.0)), COL_STRAWBERRY)
+			playfield.draw_rect(Rect2(pos + Vector2(span * 0.75 - 3.0, 4.0), Vector2(3.0, 8.0)), COL_STRAWBERRY)
+		7: # Doble anillo orbital del Abismo Final
+			var a_rot: float = -elapsed_time * 3.8 + e.phase
+			playfield.draw_arc(pos, span + 5.0, a_rot, a_rot + PI * 1.2, 16, Color(COL_SKY.r, COL_SKY.g, COL_SKY.b, 0.8), 1.6)
+
+	# Aviso y hyper-rayo enemigo a partir del nivel 4
+	if e.hyper_warn_timer > 0.0:
+		var wa: float = 0.35 + 0.45 * absf(sin(elapsed_time * 26.0))
+		playfield.draw_circle(pos + Vector2(0.0, 10.0), 5.0, Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, wa))
+		playfield.draw_line(pos + Vector2(0.0, 10.0), Vector2(pos.x, play_max.y), Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, wa), 1.5)
+	elif e.hyper_beam_timer > 0.0:
+		var ep: float = 0.8 + 0.2 * sin(elapsed_time * 40.0)
+		var ey: float = pos.y + 10.0
+		var eh: float = play_max.y - ey
+		playfield.draw_rect(Rect2(pos.x - 8.0, ey, 16.0, eh), Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, 0.35 * ep))
+		playfield.draw_rect(Rect2(pos.x - 4.0, ey, 8.0, eh), Color(COL_APRICOT.r, COL_APRICOT.g, COL_APRICOT.b, 0.7 * ep))
+		playfield.draw_rect(Rect2(pos.x - 2.0, ey, 4.0, eh), Color(COL_VANILLA.r, COL_VANILLA.g, COL_VANILLA.b, 0.95 * ep))
 
 func _draw_special_prize(sp: SpecialPrizeData) -> void:
 	var stype: SpecialType = sp.get_current_type()
