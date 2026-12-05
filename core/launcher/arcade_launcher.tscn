@@ -1,4 +1,4 @@
-﻿[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://core/launcher/arcade_launcher.gd" id="1_launcher"]
 [ext_resource type="Script" path="res://core/launcher/cartridge_preview.gd" id="3_preview"]
@@ -97,7 +97,7 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_btn_hover"]
-bg_color = Color(0.7176, 0.8471, 0.7569, 0.55)
+bg_color = Color(0.1627, 0.296, 0.3787, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -121,12 +121,12 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_btn_hover"]
-bg_color = Color(0.9686, 0.9451, 0.8902, 1)
+bg_color = Color(0.74, 0.36, 0.4, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 4
-border_color = Color(0.9137, 0.5294, 0.5529, 1)
+border_color = Color(0.949, 0.8431, 0.7137, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -157,12 +157,12 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exit_btn_hover"]
-bg_color = Color(0.7176, 0.8471, 0.7569, 0.45)
+bg_color = Color(0.1627, 0.296, 0.3787, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9686, 0.9451, 0.8902, 1)
+border_color = Color(0.949, 0.8431, 0.7137, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
