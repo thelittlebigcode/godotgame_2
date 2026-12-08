@@ -4,7 +4,7 @@ extends Control
 ## Renderizador en vivo ("Attract Mode" / Demo animada) para la pantalla de cada cartucho.
 ## Usa exclusivamente la paleta de 6 colores (Apricot, Pistachio, Sky, Ocean, Vanilla, Strawberry).
 
-const COL_APRICOT := Color(0.9490, 0.8431, 0.7137, 1.0)    # #F2D7B6
+const COL_APRICOT := Color(0.7176, 0.8471, 0.7569, 1.0)    # #F2D7B6
 const COL_PISTACHIO := Color(0.7176, 0.8471, 0.7569, 1.0)  # #B7D8C1
 const COL_SKY := Color(0.4980, 0.6863, 0.7686, 1.0)        # #7FAFC4
 const COL_OCEAN := Color(0.2392, 0.4353, 0.5569, 1.0)      # #3D6F8E (60%)

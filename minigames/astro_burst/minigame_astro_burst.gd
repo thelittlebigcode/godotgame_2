@@ -10,12 +10,12 @@ const PLAYER_MOVE_SPEED: float = 320.0
 const HYPER_DURATION: float = 4.0
 
 # Paleta estricta de 6 colores (Regla 60-30-10)
-const COL_APRICOT := Color(0.9490, 0.8431, 0.7137, 1.0)    # #F2D7B6
-const COL_PISTACHIO := Color(0.7176, 0.8471, 0.7569, 1.0)  # #B7D8C1
-const COL_SKY := Color(0.4980, 0.6863, 0.7686, 1.0)        # #7FAFC4
-const COL_OCEAN := Color(0.2392, 0.4353, 0.5569, 1.0)      # #3D6F8E (60% Dominante)
-const COL_VANILLA := Color(0.9686, 0.9451, 0.8902, 1.0)    # #F7F1E3 (Texto/Destello)
-const COL_STRAWBERRY := Color(0.9137, 0.5294, 0.5529, 1.0) # #E9878D (10% Acento)
+const COL_APRICOT := Color(0.9608, 0.6941, 0.2627, 1.0)    # #F2D7B6
+const COL_PISTACHIO := Color(0.9608, 0.6941, 0.2627, 1.0)  # #B7D8C1
+const COL_SKY := Color(0.8667, 0.1843, 0.3961, 1.0)        # #7FAFC4
+const COL_OCEAN := Color(0.2314, 0.1216, 0.3412, 1.0)      # #3D6F8E (60% Dominante)
+const COL_VANILLA := Color(0.9922, 0.9490, 0.7373, 1.0)    # #F7F1E3 (Texto/Destello)
+const COL_STRAWBERRY := Color(0.9451, 0.4431, 0.2902, 1.0) # #EE227D
 
 const MAX_HP: int = 100
 const HIT_DAMAGE: int = 25
@@ -54,14 +54,24 @@ const LEVEL_COLORS: Array[Color] = [
 	COL_STRAWBERRY
 ]
 
-const LEVEL_BG_COLORS: Array[Color] = [
-	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 1: Espacio Oscuro
-	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 2: Espacio Oscuro
-	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 3: Espacio Oscuro
-	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 4: Espacio Oscuro
-	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 5: Espacio Oscuro
-	Color(0.0500, 0.0800, 0.1300, 1.0), # Nivel 6: Espacio Oscuro
-	Color(0.0500, 0.0800, 0.1300, 1.0)  # Nivel 7: Espacio Oscuro
+const LEVEL_BG_TOP_COLORS: Array[Color] = [
+	Color(0.035, 0.020, 0.105), # Violeta profundo
+	Color(0.060, 0.015, 0.090), # Magenta noche
+	Color(0.015, 0.045, 0.080), # Azul abismo
+	Color(0.060, 0.035, 0.015), # Bronce espacial
+	Color(0.085, 0.012, 0.035), # Carmesí oscuro
+	Color(0.010, 0.055, 0.060), # Teal profundo
+	Color(0.030, 0.012, 0.085)  # Eclipse índigo
+]
+
+const LEVEL_BG_BOTTOM_COLORS: Array[Color] = [
+	Color(0.20, 0.045, 0.25),
+	Color(0.28, 0.035, 0.19),
+	Color(0.025, 0.115, 0.16),
+	Color(0.22, 0.105, 0.035),
+	Color(0.29, 0.035, 0.11),
+	Color(0.025, 0.16, 0.14),
+	Color(0.12, 0.025, 0.23)
 ]
 
 const BOSS_NAMES: Array[String] = [
@@ -637,11 +647,14 @@ class BossRig extends Node2D:
 
 @onready var camera: Camera2D = $Camera2D
 @onready var playfield: Node2D = $Playfield
+@onready var hud_root: Control = $HUDLayer/HUD
 @onready var alarm_flash: ColorRect = $HUDLayer/HUD/AlarmFlash
-@onready var score_label: Label = $HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar/ScoreLabel
-@onready var mission_timer_label: Label = $HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar/MissionTimerLabel
-@onready var weapon_label: Label = $HUDLayer/HUD/TopHUDPanel/HUDVBox/SubBar/WeaponLabel
-@onready var hyper_hint_label: Label = $HUDLayer/HUD/TopHUDPanel/HUDVBox/SubBar/HyperHintLabel
+@onready var score_label: Label = $HUDLayer/HUD/ScoreLabel
+@onready var health_label: Label = $HUDLayer/HUD/HealthLabel
+@onready var mission_timer_label: Label = $HUDLayer/HUD/MissionTimerLabel
+@onready var pause_glyph: Control = $HUDLayer/HUD/PauseBtn/PauseGlyph
+@onready var weapon_label: Label = $HUDLayer/HUD/WeaponLabel
+@onready var hyper_hint_label: Label = $HUDLayer/HUD/HyperHintLabel
 @onready var boss_box: VBoxContainer = $HUDLayer/HUD/BossBox
 @onready var boss_name_label: Label = $HUDLayer/HUD/BossBox/BossNameLabel
 @onready var boss_bar: ProgressBar = $HUDLayer/HUD/BossBox/BossBar
@@ -656,6 +669,8 @@ class BossRig extends Node2D:
 @onready var diff_escudero_btn: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/EscuderoBtn
 @onready var diff_caballero_btn: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/CaballeroBtn
 @onready var diff_guerrero_btn: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/GuerreroBtn
+@onready var difficulty_row: HBoxContainer = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow
+@onready var play_button: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/PlayBtn
 @onready var continue_dimmer: ColorRect = $HUDLayer/HUD/ContinueDimmer
 @onready var countdown_label: Label = $HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/CountdownLabel
 @onready var continues_left_label: Label = $HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/ContinuesLeftLabel
@@ -764,6 +779,8 @@ func _ready() -> void:
 		playfield.draw.connect(_on_playfield_draw)
 	if map_canvas:
 		map_canvas.draw.connect(_on_map_canvas_draw)
+	if pause_glyph:
+		pause_glyph.draw.connect(_on_pause_glyph_draw)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -774,12 +791,39 @@ func _update_playfield_bounds() -> void:
 	var vp_size: Vector2 = get_viewport_rect().size
 	if vp_size.x <= 0.0 or vp_size.y <= 0.0:
 		return
+	_update_hud_safe_area()
 	var z: Vector2 = camera.zoom if camera else Vector2.ONE
 	camera.position = vp_size * 0.5
 	var half_world: Vector2 = (vp_size * 0.5) / z
 	play_min = camera.position - half_world
 	play_max = camera.position + half_world
 	_clamp_player()
+
+func _update_hud_safe_area() -> void:
+	if not hud_root:
+		return
+	var safe_area: Rect2i = DisplayServer.get_display_safe_area()
+	var window_size: Vector2i = DisplayServer.window_get_size()
+	if window_size.x <= 0 or window_size.y <= 0:
+		return
+	var left_inset: float = 0.0
+	var right_inset: float = 0.0
+	var top_inset: float = 0.0
+	var bottom_inset: float = 0.0
+	if safe_area.size.x < window_size.x:
+		left_inset = clampf(float(safe_area.position.x) / float(window_size.x), 0.0, 0.12)
+		right_inset = clampf(float(window_size.x - safe_area.end.x) / float(window_size.x), 0.0, 0.12)
+	if safe_area.size.y < window_size.y:
+		top_inset = clampf(float(safe_area.position.y) / float(window_size.y), 0.0, 0.12)
+		bottom_inset = clampf(float(window_size.y - safe_area.end.y) / float(window_size.y), 0.0, 0.12)
+	hud_root.anchor_left = left_inset
+	hud_root.anchor_top = top_inset
+	hud_root.anchor_right = 1.0 - right_inset
+	hud_root.anchor_bottom = 1.0 - bottom_inset
+	hud_root.offset_left = 0.0
+	hud_root.offset_top = 0.0
+	hud_root.offset_right = 0.0
+	hud_root.offset_bottom = 0.0
 
 func _init_starfield() -> void:
 	stars.clear()
@@ -804,6 +848,9 @@ func _open_ship_select(for_continue: bool) -> void:
 	is_ship_select = true
 	_ship_select_for_continue = for_continue
 	ship_select_dimmer.visible = true
+	play_button.visible = not for_continue
+	difficulty_row.visible = not for_continue
+	_update_ship_selection()
 	_update_difficulty_buttons()
 	if playfield:
 		playfield.queue_redraw()
@@ -820,27 +867,33 @@ func _update_difficulty_buttons() -> void:
 		var b: Button = btns[i]
 		if b == null:
 			continue
-		if i == difficulty_level:
-			b.modulate = Color(1.0, 1.0, 1.0, 1.0)
-			b.scale = Vector2(1.03, 1.03)
-		else:
-			b.modulate = Color(0.62, 0.70, 0.78, 0.80)
-			b.scale = Vector2.ONE
+		b.modulate = Color.WHITE
+		b.add_theme_stylebox_override("normal", _get_selection_style(i == difficulty_level))
+		b.scale = Vector2.ONE
+
+func _get_selection_style(selected: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.8667, 0.1843, 0.3961, 1.0) if selected else Color(0.2392, 0.4353, 0.5569, 1.0)
+	style.border_color = Color(0.9922, 0.9490, 0.8902, 1.0) if selected else Color(0.4980, 0.6863, 0.7686, 1.0)
+	style.set_border_width_all(1)
+	style.border_width_bottom = 3
+	style.set_corner_radius_all(6)
+	return style
 
 func _get_diff_hp_mult() -> float:
-	return 0.75 if difficulty_level == 0 else (1.35 if difficulty_level == 2 else 1.0)
+	return 0.62 if difficulty_level == 0 else (1.55 if difficulty_level == 2 else 1.0)
 
 func _get_diff_fire_cd_mult() -> float:
-	return 1.35 if difficulty_level == 0 else (0.78 if difficulty_level == 2 else 1.0)
+	return 1.75 if difficulty_level == 0 else (0.62 if difficulty_level == 2 else 1.0)
 
 func _get_diff_bullet_spd_mult() -> float:
-	return 0.80 if difficulty_level == 0 else (1.22 if difficulty_level == 2 else 1.0)
+	return 0.68 if difficulty_level == 0 else (1.38 if difficulty_level == 2 else 1.0)
 
 func _get_diff_spawn_mult() -> float:
-	return 1.25 if difficulty_level == 0 else (0.82 if difficulty_level == 2 else 1.0)
+	return 1.65 if difficulty_level == 0 else (0.62 if difficulty_level == 2 else 1.0)
 
 func _get_diff_damage() -> int:
-	return 18 if difficulty_level == 0 else (35 if difficulty_level == 2 else HIT_DAMAGE)
+	return 12 if difficulty_level == 0 else (45 if difficulty_level == 2 else HIT_DAMAGE)
 
 func _on_ship_selected(ship_id: int) -> void:
 	if not is_ship_select:
@@ -848,6 +901,29 @@ func _on_ship_selected(ship_id: int) -> void:
 	Haptics.pulse_medium()
 	RetroAudio.play_ui_click()
 	selected_ship = clampi(ship_id, 1, 3)
+	_update_ship_selection()
+	if not _ship_select_for_continue:
+		return
+	_start_selected_ship()
+
+func _update_ship_selection() -> void:
+	var ship_buttons: Array[Button] = [
+		$HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship1Row/Ship1Btn,
+		$HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship2Row/Ship2Btn,
+		$HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship3Row/Ship3Btn
+	]
+	for i in range(ship_buttons.size()):
+		ship_buttons[i].modulate = Color.WHITE
+		ship_buttons[i].add_theme_stylebox_override("normal", _get_selection_style(i + 1 == selected_ship))
+
+func _on_play_pressed() -> void:
+	if not is_ship_select or _ship_select_for_continue:
+		return
+	Haptics.pulse_medium()
+	RetroAudio.play_ui_click()
+	_start_selected_ship()
+
+func _start_selected_ship() -> void:
 	is_ship_select = false
 	ship_select_dimmer.visible = false
 
@@ -1573,7 +1649,7 @@ func _fire_boss_pattern() -> void:
 	var low_hp: bool = boss.hp <= int(boss.max_hp * 0.45)
 	boss.pattern_step = (boss.pattern_step + 1) % 3
 	var origin: Vector2 = boss.pos + Vector2(0, 20.0)
-	var spd_mult: float = (1.0 + float(boss.level - 1) * 0.09) * _get_diff_bullet_spd_mult()
+	var spd_mult: float = 1.0 + float(boss.level - 1) * 0.09
 	var base_cd: float = maxf(0.58, 0.96 - float(boss.level - 1) * 0.05) * _get_diff_fire_cd_mult()
 	boss.fire_timer = (base_cd * 0.72) if low_hp else base_cd
 	if boss_rig != null:
@@ -1630,7 +1706,7 @@ func _fire_boss_pattern() -> void:
 						enemy_bullets.append(BulletData.new(Vector2(bx, boss.pos.y + 18), Vector2(0, 185.0)))
 		6:
 			# Jefe 6: Dificultad moderada (abanicos dobles suaves + anillo de 8)
-			boss.fire_timer = 0.85 if low_hp else 1.12
+			boss.fire_timer = (0.85 if low_hp else 1.12) * _get_diff_fire_cd_mult()
 			_spawn_fan(boss.pos + Vector2(-28, 16), PI * 0.44, 2, 0.22, 165.0)
 			_spawn_fan(boss.pos + Vector2(28, 16), PI * 0.56, 2, 0.22, 165.0)
 			if boss.pattern_step == 0:
@@ -1643,14 +1719,23 @@ func _fire_boss_pattern() -> void:
 				_spawn_enemy(EnemyType.KAMIKAZE, Vector2(randf_range(play_min.x + 30.0, play_max.x - 30.0), play_min.y - 16.0))
 
 func _spawn_fan(origin: Vector2, base_ang: float, count: int, step_rad: float, spd: float) -> void:
+	count = _get_diff_pattern_count(count)
 	for k in range(count):
 		var ang: float = base_ang + (float(k) - float(count - 1) * 0.5) * step_rad
 		enemy_bullets.append(BulletData.new(origin, Vector2(cos(ang), sin(ang)) * spd))
 
 func _spawn_ring(origin: Vector2, count: int, offset_ang: float, spd: float) -> void:
+	count = _get_diff_pattern_count(count)
 	for k in range(count):
 		var ang: float = (TAU / float(count)) * float(k) + offset_ang
 		enemy_bullets.append(BulletData.new(origin, Vector2(cos(ang), sin(ang)) * spd))
+
+func _get_diff_pattern_count(base_count: int) -> int:
+	if difficulty_level == 0:
+		return maxi(2, int(ceil(float(base_count) * 0.68)))
+	if difficulty_level == 2:
+		return maxi(base_count, int(ceil(float(base_count) * 1.30)))
+	return base_count
 
 func _defeat_boss() -> void:
 	var b_pos: Vector2 = boss.pos
@@ -1760,6 +1845,15 @@ func _on_map_canvas_draw() -> void:
 	var ship_p: Vector2 = from_p.lerp(to_p, t)
 	map_canvas.draw_circle(ship_p, 6.0, Color(COL_SKY.r, COL_SKY.g, COL_SKY.b, 0.35))
 	map_canvas.draw_rect(Rect2(ship_p - Vector2(4, 4), Vector2(8, 8)), COL_VANILLA)
+
+func _on_pause_glyph_draw() -> void:
+	if not pause_glyph:
+		return
+	var center: Vector2 = pause_glyph.size * 0.5
+	var bar_width: float = 4.0
+	var bar_height: float = 12.0
+	pause_glyph.draw_rect(Rect2(center + Vector2(-6.0, -bar_height * 0.5), Vector2(bar_width, bar_height)), COL_VANILLA)
+	pause_glyph.draw_rect(Rect2(center + Vector2(2.0, -bar_height * 0.5), Vector2(bar_width, bar_height)), COL_VANILLA)
 
 func _update_stars(delta: float) -> void:
 	var mult: float = 2.0 if hyper_active_timer > 0.0 else 1.0
@@ -1922,7 +2016,7 @@ func _update_enemies(delta: float) -> void:
 
 func _fire_enemy_pattern(e: EnemyData) -> void:
 	var origin: Vector2 = e.pos + Vector2(0, 8.0)
-	var spd_mult: float = (1.0 + float(current_level - 1) * 0.08) * _get_diff_bullet_spd_mult()
+	var spd_mult: float = 1.0 + float(current_level - 1) * 0.08
 	match e.type:
 		EnemyType.PAWN, EnemyType.SQUAD:
 			enemy_bullets.append(BulletData.new(origin, Vector2(0, 165.0 * spd_mult)))
@@ -2095,7 +2189,7 @@ func _update_enemy_bullets(delta: float) -> void:
 	var max_y: float = play_max.y + 18.0
 	for i in range(enemy_bullets.size() - 1, -1, -1):
 		var b: BulletData = enemy_bullets[i]
-		b.pos += b.vel * delta
+		b.pos += b.vel * _get_diff_bullet_spd_mult() * delta
 
 		var dist_sq: float = b.pos.distance_squared_to(player_pos)
 		if shield_or_hyper and dist_sq <= 576.0:
@@ -2362,21 +2456,25 @@ func _update_weapon_label() -> void:
 	if not weapon_label:
 		return
 	if beam_tier == 1:
-		weapon_label.text = "RAYO: NORMAL (%d/%d)" % [weapon_items, MEDIO_REQ]
+		weapon_label.text = "RAYO %d/%d" % [weapon_items, MEDIO_REQ]
 		weapon_label.add_theme_color_override("font_color", COL_SKY)
 	elif beam_tier == 2:
-		weapon_label.text = "RAYO: MEDIO %ds" % int(ceilf(beam_timer))
+		weapon_label.text = "RAYO II · %ds" % int(ceilf(beam_timer))
 		weapon_label.add_theme_color_override("font_color", COL_VANILLA)
 	else:
-		weapon_label.text = "RAYO: SUPER %ds" % int(ceilf(beam_timer))
+		weapon_label.text = "RAYO III · %ds" % int(ceilf(beam_timer))
 		weapon_label.add_theme_color_override("font_color", COL_STRAWBERRY)
 
 func _update_hud() -> void:
 	if score_label:
 		score_label.text = "PTS %06d" % current_score
+	if health_label:
+		health_label.text = "HP %d" % player_hp
+		health_label.add_theme_color_override("font_color", COL_STRAWBERRY if player_hp <= 35 else COL_PISTACHIO)
 	_update_weapon_label()
 	if hyper_hint_label:
 		hyper_hint_label.visible = (graze_charge >= 100.0 and hyper_active_timer <= 0.0)
+		hyper_hint_label.tooltip_text = "Doble toque para activar Hyper"
 	_update_timer_label()
 
 func _on_retry_pressed() -> void:
@@ -2395,8 +2493,17 @@ func _on_exit_pressed() -> void:
 
 func _on_playfield_draw() -> void:
 	var area_rect: Rect2 = Rect2(play_min, play_max - play_min)
-	var bg_col: Color = LEVEL_BG_COLORS[clampi(current_level - 1, 0, LEVEL_BG_COLORS.size() - 1)]
-	playfield.draw_rect(area_rect, bg_col)
+	var level_index: int = clampi(current_level - 1, 0, LEVEL_BG_TOP_COLORS.size() - 1)
+	var bg_top: Color = LEVEL_BG_TOP_COLORS[level_index]
+	var bg_bottom: Color = LEVEL_BG_BOTTOM_COLORS[level_index]
+	# Bandas discretas: degradado vertical suave, conservando el acabado pixel art.
+	const GRADIENT_BANDS: int = 32
+	var band_height: float = area_rect.size.y / float(GRADIENT_BANDS)
+	for band_index in range(GRADIENT_BANDS):
+		var blend: float = float(band_index) / float(GRADIENT_BANDS - 1)
+		var band_color: Color = bg_top.lerp(bg_bottom, blend)
+		var band_y: float = area_rect.position.y + band_height * float(band_index)
+		playfield.draw_rect(Rect2(area_rect.position.x, band_y, area_rect.size.x, band_height + 1.0), band_color)
 
 	for s in stars:
 		playfield.draw_rect(Rect2(s.pos, Vector2(s.size, s.size)), Color(COL_VANILLA.r, COL_VANILLA.g, COL_VANILLA.b, s.alpha))

@@ -7,19 +7,31 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_bar"]
 bg_color = Color(0.2392, 0.4353, 0.5569, 0.88)
 border_width_bottom = 2
-border_color = Color(0.498, 0.6863, 0.7686, 1)
+border_color = Color(0.7176, 0.8471, 0.7569, 1)
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_btn"]
-bg_color = Color(0.498, 0.6863, 0.7686, 0.35)
+bg_color = Color(0.025, 0.055, 0.090, 0.12)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.7176, 0.8471, 0.7569, 1)
+border_color = Color(0.7176, 0.8471, 0.7569, 0.55)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_btn_hover"]
+bg_color = Color(0.4980, 0.6863, 0.7686, 0.08)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7176, 0.8471, 0.7569, 0.72)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -33,12 +45,12 @@ corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.2392, 0.4353, 0.5569, 0.96)
+bg_color = Color(0.12, 0.22, 0.31, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.498, 0.6863, 0.7686, 1)
+border_color = Color(0.7176, 0.8471, 0.7569, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -61,7 +73,7 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_seafoam"]
-bg_color = Color(0.498, 0.6863, 0.7686, 0.4)
+bg_color = Color(0.2392, 0.4353, 0.5569, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -83,6 +95,18 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_primary"]
+bg_color = Color(0.1882, 0.7529, 0.7176, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.9686, 0.9451, 0.8902, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [node name="MinigameAstroBurst" type="Node2D"]
 script = ExtResource("1_script")
@@ -120,81 +144,120 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.9137, 0.5294, 0.5529, 0.25)
 
-[node name="TopHUDPanel" type="PanelContainer" parent="HUDLayer/HUD"]
+[node name="ScoreLabel" type="Label" parent="HUDLayer/HUD"]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 54.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud_bar")
-
-[node name="HUDVBox" type="VBoxContainer" parent="HUDLayer/HUD/TopHUDPanel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 3
-
-[node name="TopBar" type="HBoxContainer" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="ScoreLabel" type="Label" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar"]
-layout_mode = 2
-size_flags_horizontal = 3
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 96.0
+offset_bottom = 26.0
 theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
 theme_override_font_sizes/font_size = 9
 text = "PTS 000000"
-
-[node name="MissionTimerLabel" type="Label" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
-theme_override_font_sizes/font_size = 9
-text = "M1 · 01:30"
-horizontal_alignment = 1
-
-[node name="PauseBtn" type="Button" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar"]
-custom_minimum_size = Vector2(48, 28)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = SubResource("StyleBoxFlat_hud_btn")
-text = "PAUSA"
-
-[node name="ExitBtn" type="Button" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar"]
-custom_minimum_size = Vector2(48, 28)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = SubResource("StyleBoxFlat_hud_btn")
-text = "SALIR"
-
-[node name="SubBar" type="HBoxContainer" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox"]
-layout_mode = 2
 mouse_filter = 2
 
-[node name="WeaponLabel" type="Label" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/SubBar"]
-layout_mode = 2
-size_flags_horizontal = 3
+[node name="MissionTimerLabel" type="Label" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -100.0
+offset_top = 10.0
+offset_right = -48.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
+theme_override_font_sizes/font_size = 9
+text = "01:30"
+horizontal_alignment = 2
+mouse_filter = 2
+
+[node name="HealthLabel" type="Label" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -28.0
+offset_right = 80.0
+offset_bottom = -12.0
+theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
+theme_override_font_sizes/font_size = 9
+text = "HP 100"
+mouse_filter = 2
+
+[node name="WeaponLabel" type="Label" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -88.0
+offset_top = -42.0
+offset_right = -12.0
+offset_bottom = -26.0
 theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
 theme_override_font_sizes/font_size = 8
-text = "RAYO: NORMAL (0/3)"
+text = "RAYO 0/3"
+horizontal_alignment = 2
+mouse_filter = 2
 
-[node name="HyperHintLabel" type="Label" parent="HUDLayer/HUD/TopHUDPanel/HUDVBox/SubBar"]
+[node name="HyperHintLabel" type="Label" parent="HUDLayer/HUD"]
 visible = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -112.0
+offset_top = -62.0
+offset_right = -12.0
+offset_bottom = -46.0
 theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
 theme_override_font_sizes/font_size = 8
-text = "★ HYPER LISTO (2xTAP)"
+text = "HYPER LISTO"
+horizontal_alignment = 2
+mouse_filter = 2
+
+[node name="PauseBtn" type="Button" parent="HUDLayer/HUD"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -60.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 60.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_hud_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hud_btn_hover")
+text = ""
+tooltip_text = "Pausar"
+
+[node name="PauseGlyph" type="Control" parent="HUDLayer/HUD/PauseBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="BossBox" type="VBoxContainer" parent="HUDLayer/HUD"]
 visible = false
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 20.0
-offset_top = 46.0
-offset_right = -20.0
-offset_bottom = 66.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -92.0
+offset_top = 68.0
+offset_right = 92.0
+offset_bottom = 88.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 3
@@ -456,14 +519,6 @@ theme_override_font_sizes/font_size = 15
 text = "ELIGE TU NAVE"
 horizontal_alignment = 1
 
-[node name="ShipSelectSubtitle" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.949, 0.8431, 0.7137, 1)
-theme_override_font_sizes/font_size = 8
-text = "CADA NAVE TIENE SU PROPIO DISPARO E HYPER RAYO"
-horizontal_alignment = 1
-autowrap_mode = 2
-
 [node name="DifficultyLabel" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
@@ -474,6 +529,13 @@ horizontal_alignment = 1
 [node name="DifficultyRow" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 6
+
+[node name="ShipSectionLabel" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_font_sizes/font_size = 10
+text = "ELIGE TU NAVE"
+horizontal_alignment = 1
 
 [node name="EscuderoBtn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow"]
 custom_minimum_size = Vector2(0, 30)
@@ -521,9 +583,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
 theme_override_font_sizes/font_size = 9
-theme_override_styles/normal = SubResource("StyleBoxFlat_cta_coral")
-text = "NAVE 1 · NOVA SPREAD
-Bolitas · Hyper: Circular"
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
+text = "NOVA SPREAD"
 
 [node name="Ship2Row" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
 layout_mode = 2
@@ -542,8 +603,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
 theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
-text = "NAVE 2 · RAYO LÁSER
-Láseres · Hyper: Súper Láser"
+text = "RAYO LÁSER"
 
 [node name="Ship3Row" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
 layout_mode = 2
@@ -562,12 +622,11 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
 theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
-text = "NAVE 3 · ONDA SÓNICA
-Ondas · Hyper: Maremoto"
+text = "ONDA SÓNICA"
 
 [node name="BossTestLabel" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.949, 0.8431, 0.7137, 1)
+theme_override_colors/font_color = Color(0.7176, 0.8471, 0.7569, 1)
 theme_override_font_sizes/font_size = 8
 text = "TEST JEFES (TEMPORAL)"
 horizontal_alignment = 1
@@ -713,6 +772,14 @@ theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
 text = "N7"
 
+[node name="PlayBtn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.16, 0.22, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_play_primary")
+text = "JUGAR"
+
 [node name="GameOverDimmer" type="ColorRect" parent="HUDLayer/HUD"]
 visible = false
 layout_mode = 1
@@ -785,8 +852,7 @@ theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
 text = "EXPULSAR CARTUCHO"
 
-[connection signal="pressed" from="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar/PauseBtn" to="." method="_on_pause_pressed"]
-[connection signal="pressed" from="HUDLayer/HUD/TopHUDPanel/HUDVBox/TopBar/ExitBtn" to="." method="_on_exit_pressed"]
+[connection signal="pressed" from="HUDLayer/HUD/PauseBtn" to="." method="_on_pause_pressed"]
 [connection signal="pressed" from="HUDLayer/HUD/GalaxyMapDimmer/Center/MapPanel/VBox/NextMissionBtn" to="." method="_on_next_mission_pressed"]
 [connection signal="pressed" from="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox/ResumeBtn" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox/RestartBtn" to="." method="_on_retry_pressed"]
@@ -813,5 +879,6 @@ text = "EXPULSAR CARTUCHO"
 [connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/LevelTestRow/L5" to="." method="_on_test_level_pressed" binds= [5]]
 [connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/LevelTestRow/L6" to="." method="_on_test_level_pressed" binds= [6]]
 [connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/LevelTestRow/L7" to="." method="_on_test_level_pressed" binds= [7]]
+[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/PlayBtn" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox/RetryBtn" to="." method="_on_retry_pressed"]
 [connection signal="pressed" from="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox/EjectBtn" to="." method="_on_exit_pressed"]
