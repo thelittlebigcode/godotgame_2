@@ -10,12 +10,12 @@ const PLAYER_MOVE_SPEED: float = 320.0
 const HYPER_DURATION: float = 4.0
 
 # Paleta estricta de 6 colores (Regla 60-30-10)
-const COL_APRICOT := Color(0.9608, 0.6941, 0.2627, 1.0)    # #F2D7B6
-const COL_PISTACHIO := Color(0.9608, 0.6941, 0.2627, 1.0)  # #B7D8C1
-const COL_SKY := Color(0.8667, 0.1843, 0.3961, 1.0)        # #7FAFC4
-const COL_OCEAN := Color(0.2314, 0.1216, 0.3412, 1.0)      # #3D6F8E (60% Dominante)
-const COL_VANILLA := Color(0.9922, 0.9490, 0.7373, 1.0)    # #F7F1E3 (Texto/Destello)
-const COL_STRAWBERRY := Color(0.9451, 0.4431, 0.2902, 1.0) # #EE227D
+const COL_APRICOT := Color(1.0, 0.7216, 0.2980, 1.0)       # #FFB84C (Ámbar Dorado)
+const COL_PISTACHIO := Color(0.4941, 0.8510, 0.3412, 1.0)  # #7ED957 (Verde Menta)
+const COL_SKY := Color(0.3608, 0.8824, 0.9020, 1.0)        # #5CE1E6 (Cian Neón)
+const COL_OCEAN := Color(0.1686, 0.0980, 0.2392, 1.0)      # #2B193D (Púrpura Profundo)
+const COL_VANILLA := Color(1.0, 0.9608, 0.8392, 1.0)       # #FFF5D6 (Crema Marfil)
+const COL_STRAWBERRY := Color(1.0, 0.3020, 0.4275, 1.0)    # #FF4D6D (Magenta Coral)
 
 const MAX_HP: int = 100
 const HIT_DAMAGE: int = 25
@@ -2786,16 +2786,24 @@ func _draw_enemy(e: EnemyData, _lvl_col: Color) -> void:
 			playfield.draw_rect(Rect2(pos - Vector2(6.5, 5.5), Vector2(13.0, 11.0)), c_sec, false, 1.5)
 			playfield.draw_rect(Rect2(pos - Vector2(3.5 * core_pulse, 3.5 * core_pulse), Vector2(7.0 * core_pulse, 7.0 * core_pulse)), c_core)
 		EnemyType.KAMIKAZE:
+			# Nave interceptor con alas escalonadas, cabina circular, doble propulsor y aro giratorio
 			var blink_white: bool = flash or (e.state == 1 and int(elapsed_time * 24.0) % 2 == 0)
 			var k_col: Color = COL_VANILLA if blink_white else prim
 			var k_trim: Color = COL_VANILLA if blink_white else sec
 			var rot: float = elapsed_time * (7.0 if e.state == 1 else 3.0) + e.phase
-			playfield.draw_arc(pos, 13.0, rot, rot + PI * 1.35, 16, Color(k_trim.r, k_trim.g, k_trim.b, 0.75), 1.8)
-			if e.state == 1:
-				playfield.draw_rect(Rect2(pos + Vector2(-2.0, -13.0 - flame_h), Vector2(4.0, flame_h + 2.0)), COL_STRAWBERRY)
-			playfield.draw_rect(Rect2(pos - Vector2(10.0, 3.0), Vector2(20.0, 6.0)), k_trim, fill_solid, 1.5)
-			playfield.draw_rect(Rect2(pos - Vector2(3.5, 9.0), Vector2(7.0, 19.0)), k_col, fill_solid, 1.5)
-			playfield.draw_rect(Rect2(pos - Vector2(2.0, 2.0), Vector2(4.0, 4.0)), COL_VANILLA)
+			var thr_h: float = flame_h + (3.0 if e.state == 1 else 0.0)
+			playfield.draw_rect(Rect2(pos + Vector2(-6.5, -11.0 - thr_h), Vector2(3.0, thr_h)), COL_STRAWBERRY)
+			playfield.draw_rect(Rect2(pos + Vector2(3.5, -11.0 - thr_h), Vector2(3.0, thr_h)), COL_STRAWBERRY)
+			playfield.draw_rect(Rect2(pos - Vector2(13.0, 8.0), Vector2(26.0, 5.0)), k_col, fill_solid, 1.5)
+			playfield.draw_rect(Rect2(pos - Vector2(9.0, 3.0), Vector2(18.0, 6.0)), k_col, fill_solid, 1.5)
+			if fill_solid:
+				playfield.draw_rect(Rect2(pos - Vector2(4.0, 11.0), Vector2(8.0, 22.0)), hull_fill)
+			playfield.draw_rect(Rect2(pos - Vector2(4.0, 11.0), Vector2(8.0, 22.0)), k_trim, false, 1.4)
+			playfield.draw_rect(Rect2(pos - Vector2(2.0, -8.0), Vector2(4.0, 6.0)), COL_APRICOT)
+			if int(elapsed_time * 10.0 + e.phase) % 2 == 0:
+				playfield.draw_circle(pos + Vector2(-13.0, -5.5), 2.0, COL_VANILLA)
+				playfield.draw_circle(pos + Vector2(13.0, -5.5), 2.0, COL_VANILLA)
+			playfield.draw_circle(pos, 3.0, COL_VANILLA)
 		EnemyType.SQUAD:
 			var tip_on: bool = int(elapsed_time * 8.0 + e.phase) % 2 == 0
 			playfield.draw_rect(Rect2(pos - Vector2(12.0, 1.0), Vector2(24.0, 4.0)), c_prim, fill_solid, 1.5)
@@ -2814,22 +2822,42 @@ func _draw_enemy(e: EnemyData, _lvl_col: Color) -> void:
 			playfield.draw_rect(Rect2(pos - Vector2(5.0, 10.0), Vector2(10.0, 20.0)), c_prim, fill_solid, 1.5)
 			playfield.draw_rect(Rect2(pos - Vector2(2.0, 3.0), Vector2(4.0, 8.0)), COL_VANILLA)
 		EnemyType.SNIPER:
+			# Nave railgun con alas estabilizadoras oscilantes, mira rotatoria y bobinas de energía
 			var ring_rot: float = elapsed_time * 2.5 + e.phase
-			playfield.draw_rect(Rect2(pos - Vector2(13.0, 6.0), Vector2(26.0, 10.0)), c_prim, fill_solid, 1.5)
+			var wing_osc: float = sin(elapsed_time * 4.5 + e.phase) * 1.8
+			playfield.draw_rect(Rect2(pos + Vector2(-15.0 - wing_osc, -7.0), Vector2(6.0, 15.0)), c_prim, fill_solid, 1.5)
+			playfield.draw_rect(Rect2(pos + Vector2(9.0 + wing_osc, -7.0), Vector2(6.0, 15.0)), c_prim, fill_solid, 1.5)
+			playfield.draw_rect(Rect2(pos + Vector2(-17.0 - wing_osc, -3.0), Vector2(3.0, 7.0)), c_sec)
+			playfield.draw_rect(Rect2(pos + Vector2(14.0 + wing_osc, -3.0), Vector2(3.0, 7.0)), c_sec)
 			if fill_solid:
-				playfield.draw_rect(Rect2(pos - Vector2(9.0, 4.0), Vector2(18.0, 6.0)), hull_fill)
-			playfield.draw_arc(pos - Vector2(0.0, 1.0), 10.0, ring_rot, ring_rot + PI * 1.4, 14, c_sec, 1.5)
-			playfield.draw_rect(Rect2(pos + Vector2(-2.5, 4.0), Vector2(5.0, 12.0)), c_core)
-			playfield.draw_circle(pos + Vector2(0.0, 16.0), 3.0 if firing_soon else 1.8, COL_VANILLA)
+				playfield.draw_rect(Rect2(pos - Vector2(7.0, 9.0), Vector2(14.0, 14.0)), hull_fill)
+			playfield.draw_rect(Rect2(pos - Vector2(7.0, 9.0), Vector2(14.0, 14.0)), c_sec, false, 1.5)
+			playfield.draw_rect(Rect2(pos + Vector2(-2.5, 5.0), Vector2(5.0, 15.0)), c_core)
+			var coil_col: Color = COL_VANILLA if firing_soon else COL_APRICOT
+			playfield.draw_rect(Rect2(pos + Vector2(-5.0, 9.0), Vector2(10.0, 2.5)), coil_col)
+			playfield.draw_rect(Rect2(pos + Vector2(-5.0, 14.0), Vector2(10.0, 2.5)), coil_col)
+			playfield.draw_circle(pos - Vector2(0.0, 2.0), 2.8, COL_VANILLA)
+			playfield.draw_circle(pos + Vector2(0.0, 20.5), 3.2 if firing_soon else 2.0, COL_VANILLA)
 		EnemyType.FORTRESS:
+			# Acorazado pesado con puente, proa, 4 cañones frontales y escudo orbital
 			var sh_rot: float = -elapsed_time * 2.2 + e.phase
-			playfield.draw_rect(Rect2(pos - Vector2(21.0, 14.0), Vector2(42.0, 28.0)), c_prim, fill_solid, 1.8)
+			var muzzle_r: float = 2.8 if firing_soon else 1.8
+			playfield.draw_rect(Rect2(pos + Vector2(-18.0, 6.0), Vector2(3.5, 11.0)), c_core)
+			playfield.draw_rect(Rect2(pos + Vector2(-8.5, 8.0), Vector2(3.5, 13.0)), c_sec)
+			playfield.draw_rect(Rect2(pos + Vector2(5.0, 8.0), Vector2(3.5, 13.0)), c_sec)
+			playfield.draw_rect(Rect2(pos + Vector2(14.5, 6.0), Vector2(3.5, 11.0)), c_core)
+			playfield.draw_circle(pos + Vector2(-16.25, 17.5), muzzle_r * 0.9, COL_APRICOT)
+			playfield.draw_circle(pos + Vector2(-6.75, 21.5), muzzle_r, COL_VANILLA if firing_soon else COL_STRAWBERRY)
+			playfield.draw_circle(pos + Vector2(6.75, 21.5), muzzle_r, COL_VANILLA if firing_soon else COL_STRAWBERRY)
+			playfield.draw_circle(pos + Vector2(16.25, 17.5), muzzle_r * 0.9, COL_APRICOT)
+			playfield.draw_rect(Rect2(pos - Vector2(21.0, 8.0), Vector2(42.0, 16.0)), c_prim, fill_solid, 1.6)
 			if fill_solid:
-				playfield.draw_rect(Rect2(pos - Vector2(16.0, 10.0), Vector2(32.0, 20.0)), hull_fill)
-			playfield.draw_rect(Rect2(pos - Vector2(13.0, 7.0), Vector2(26.0, 14.0)), c_sec, false, 2.0)
-			playfield.draw_arc(pos, 18.0, sh_rot, sh_rot + PI * 1.25, 18, c_sec, 2.2)
-			for px in [-7.0, 7.0]:
-				playfield.draw_circle(pos + Vector2(px, 1.0), 3.5 * core_pulse, c_core)
+				playfield.draw_rect(Rect2(pos - Vector2(14.0, 14.0), Vector2(28.0, 24.0)), hull_fill)
+			playfield.draw_rect(Rect2(pos - Vector2(14.0, 14.0), Vector2(28.0, 24.0)), c_sec, false, 1.6)
+			playfield.draw_rect(Rect2(pos - Vector2(7.0, 17.0), Vector2(14.0, 5.0)), COL_APRICOT)
+			playfield.draw_rect(Rect2(pos - Vector2(5.0, -8.0), Vector2(10.0, 5.0)), c_prim)
+			for px in [-6.5, 6.5]:
+				playfield.draw_circle(pos + Vector2(px, -2.0), 3.2 * core_pulse, c_core)
 
 	# Motivo geométrico distintivo por sector (Niveles 2..7)
 	var span: float = 22.0 if e.type == EnemyType.FORTRESS else 12.0

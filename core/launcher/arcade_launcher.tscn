@@ -6,26 +6,26 @@
 [ext_resource type="Theme" path="res://core/launcher/retro_theme.tres" id="5_retro_theme"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_switch_track"]
-bg_color = Color(0.9137, 0.5294, 0.5529, 1)
+bg_color = Color(1.0000, 0.3020, 0.4275, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_switch_knob"]
-bg_color = Color(0.9686, 0.9451, 0.8902, 1)
+bg_color = Color(1.0000, 0.9608, 0.8392, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meta_pill"]
-bg_color = Color(0.2392, 0.4353, 0.5569, 0.95)
+bg_color = Color(0.1686, 0.0980, 0.2392, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.7176, 0.8471, 0.7569, 1)
+border_color = Color(0.4941, 0.8510, 0.3412, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -36,12 +36,12 @@ content_margin_right = 10.0
 content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tv_casing"]
-bg_color = Color(0.4980, 0.6863, 0.7686, 1)
+bg_color = Color(0.3608, 0.8824, 0.9020, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 6
-border_color = Color(0.7176, 0.8471, 0.7569, 1)
+border_color = Color(0.4941, 0.8510, 0.3412, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -52,12 +52,12 @@ content_margin_right = 8.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_screen_bezel"]
-bg_color = Color(0.2392, 0.4353, 0.5569, 1)
+bg_color = Color(0.1686, 0.0980, 0.2392, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9686, 0.9451, 0.8902, 1)
+border_color = Color(1.0000, 0.9608, 0.8392, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -68,12 +68,12 @@ content_margin_right = 3.0
 content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tv_dial"]
-bg_color = Color(0.2392, 0.4353, 0.5569, 1)
+bg_color = Color(0.1686, 0.0980, 0.2392, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.9686, 0.9451, 0.8902, 1)
+border_color = Color(1.0000, 0.9608, 0.8392, 1)
 corner_radius_top_left = 9
 corner_radius_top_right = 9
 corner_radius_bottom_right = 9
@@ -85,12 +85,12 @@ shader_parameter/pixel_size = 2.0
 shader_parameter/intensity = 1.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_btn"]
-bg_color = Color(0.4980, 0.6863, 0.7686, 0.35)
+bg_color = Color(0.3608, 0.8824, 0.9020, 0.35)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.7176, 0.8471, 0.7569, 1)
+border_color = Color(0.4941, 0.8510, 0.3412, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -102,55 +102,55 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9686, 0.9451, 0.8902, 1)
+border_color = Color(1.0000, 0.9608, 0.8392, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_btn"]
-bg_color = Color(0.9137, 0.5294, 0.5529, 1)
+bg_color = Color(1.0000, 0.3020, 0.4275, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 4
-border_color = Color(0.9686, 0.9451, 0.8902, 1)
+border_color = Color(1.0000, 0.9608, 0.8392, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_btn_hover"]
-bg_color = Color(0.4980, 0.6863, 0.7686, 1)
+bg_color = Color(0.3608, 0.8824, 0.9020, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 4
-border_color = Color(0.7176, 0.8471, 0.7569, 1)
+border_color = Color(0.4941, 0.8510, 0.3412, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_btn_pressed"]
-bg_color = Color(0.9137, 0.5294, 0.5529, 0.85)
+bg_color = Color(1.0000, 0.3020, 0.4275, 0.85)
 border_width_left = 2
 border_width_top = 4
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9686, 0.9451, 0.8902, 1)
+border_color = Color(1.0000, 0.9608, 0.8392, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exit_btn"]
-bg_color = Color(0.4980, 0.6863, 0.7686, 0.3)
+bg_color = Color(0.3608, 0.8824, 0.9020, 0.3)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.4980, 0.6863, 0.7686, 1)
+border_color = Color(0.3608, 0.8824, 0.9020, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -162,7 +162,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.7176, 0.8471, 0.7569, 1)
+border_color = Color(0.4941, 0.8510, 0.3412, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -185,17 +185,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.2392, 0.4353, 0.5569, 1)
+color = Color(0.1686, 0.0980, 0.2392, 1)
 
 [node name="AccentStripTop" type="ColorRect" parent="Background60"]
+visible = false
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 6.0
 grow_horizontal = 2
-color = Color(0.4980, 0.6863, 0.7686, 1)
+color = Color(0.3608, 0.8824, 0.9020, 1)
 
 [node name="AccentStripBottom" type="ColorRect" parent="Background60"]
+visible = false
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -204,7 +206,7 @@ anchor_bottom = 1.0
 offset_top = -6.0
 grow_horizontal = 2
 grow_vertical = 0
-color = Color(0.4980, 0.6863, 0.7686, 1)
+color = Color(0.3608, 0.8824, 0.9020, 1)
 
 [node name="MinigameContainer" type="Node2D" parent="."]
 
@@ -243,6 +245,7 @@ layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="HeaderTVIcon" type="TextureRect" parent="SafeAreaRoot/LauncherUI/MainVBox/TopBar"]
+visible = false
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 stretch_mode = 5
@@ -263,7 +266,7 @@ stretch_mode = 5
 
 [node name="MusicStatusLabel" type="Label" parent="SafeAreaRoot/LauncherUI/MainVBox/TopBar/MusicToggleRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
 theme_override_font_sizes/font_size = 8
 text = "SFX"
 
@@ -291,14 +294,14 @@ theme_override_constants/separation = 2
 
 [node name="PocketTitle" type="Label" parent="SafeAreaRoot/LauncherUI/MainVBox/BrandHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
 theme_override_font_sizes/font_size = 24
 text = "POCKET"
 horizontal_alignment = 1
 
 [node name="ArcadeTitle" type="Label" parent="SafeAreaRoot/LauncherUI/MainVBox/BrandHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
+theme_override_colors/font_color = Color(1.0000, 0.3020, 0.4275, 1)
 theme_override_font_sizes/font_size = 22
 text = "ARCADE '80s"
 horizontal_alignment = 1
@@ -310,6 +313,7 @@ size_flags_vertical = 3
 size_flags_stretch_ratio = 0.6
 
 [node name="MetaPill" type="PanelContainer" parent="SafeAreaRoot/LauncherUI/MainVBox"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_meta_pill")
@@ -326,13 +330,13 @@ stretch_mode = 5
 
 [node name="YearGenreLabel" type="Label" parent="SafeAreaRoot/LauncherUI/MainVBox/MetaPill/MetaRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
 theme_override_font_sizes/font_size = 8
 text = "1984 · SHMUP · BULLET GRAZE"
 
 [node name="TitleLabel" type="Label" parent="SafeAreaRoot/LauncherUI/MainVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
 theme_override_font_sizes/font_size = 18
 text = "ASTRO BURST '84"
 horizontal_alignment = 1
@@ -389,7 +393,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.9137, 0.5294, 0.5529, 1)
+theme_override_colors/font_color = Color(1.0000, 0.3020, 0.4275, 1)
 theme_override_font_sizes/font_size = 12
 text = "CH-03
 NO SIGNAL"
@@ -399,11 +403,11 @@ vertical_alignment = 1
 [node name="Divider1" type="ColorRect" parent="SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/ScreenBezel/ScreenVBox"]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-color = Color(0.7176, 0.8471, 0.7569, 1)
+color = Color(0.4941, 0.8510, 0.3412, 1)
 
 [node name="HighScoreLabel" type="Label" parent="SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/ScreenBezel/ScreenVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
 theme_override_font_sizes/font_size = 8
 text = "HI-SCORE 000000"
 horizontal_alignment = 1
@@ -418,7 +422,7 @@ alignment = 1
 custom_minimum_size = Vector2(6, 6)
 layout_mode = 2
 size_flags_horizontal = 4
-color = Color(0.9137, 0.5294, 0.5529, 1)
+color = Color(1.0000, 0.3020, 0.4275, 1)
 
 [node name="Dial1" type="Panel" parent="SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/TVSideControls"]
 custom_minimum_size = Vector2(18, 18)
@@ -432,7 +436,7 @@ offset_left = 8.0
 offset_top = 2.0
 offset_right = 10.0
 offset_bottom = 8.0
-color = Color(0.9686, 0.9451, 0.8902, 1)
+color = Color(1.0000, 0.9608, 0.8392, 1)
 
 [node name="Dial2" type="Panel" parent="SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/TVSideControls"]
 custom_minimum_size = Vector2(18, 18)
@@ -446,7 +450,7 @@ offset_left = 10.0
 offset_top = 8.0
 offset_right = 16.0
 offset_bottom = 10.0
-color = Color(0.9686, 0.9451, 0.8902, 1)
+color = Color(1.0000, 0.9608, 0.8392, 1)
 
 [node name="SpeakerGrille" type="VBoxContainer" parent="SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/TVSideControls"]
 layout_mode = 2
@@ -456,25 +460,25 @@ theme_override_constants/separation = 3
 custom_minimum_size = Vector2(16, 2)
 layout_mode = 2
 size_flags_horizontal = 4
-color = Color(0.2392, 0.4353, 0.5569, 1)
+color = Color(0.1686, 0.0980, 0.2392, 1)
 
 [node name="Slit2" type="ColorRect" parent="SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/TVSideControls/SpeakerGrille"]
 custom_minimum_size = Vector2(16, 2)
 layout_mode = 2
 size_flags_horizontal = 4
-color = Color(0.2392, 0.4353, 0.5569, 1)
+color = Color(0.1686, 0.0980, 0.2392, 1)
 
 [node name="Slit3" type="ColorRect" parent="SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/TVSideControls/SpeakerGrille"]
 custom_minimum_size = Vector2(16, 2)
 layout_mode = 2
 size_flags_horizontal = 4
-color = Color(0.2392, 0.4353, 0.5569, 1)
+color = Color(0.1686, 0.0980, 0.2392, 1)
 
 [node name="Slit4" type="ColorRect" parent="SafeAreaRoot/LauncherUI/MainVBox/MonitorFrame/TVBodyHBox/TVSideControls/SpeakerGrille"]
 custom_minimum_size = Vector2(16, 2)
 layout_mode = 2
 size_flags_horizontal = 4
-color = Color(0.2392, 0.4353, 0.5569, 1)
+color = Color(0.1686, 0.0980, 0.2392, 1)
 
 [node name="GapBottom" type="Control" parent="SafeAreaRoot/LauncherUI/MainVBox"]
 custom_minimum_size = Vector2(0, 14)
@@ -496,7 +500,7 @@ icon_alignment = 1
 [node name="PageIndicator" type="Label" parent="SafeAreaRoot/LauncherUI/MainVBox/SelectorRow"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
 theme_override_font_sizes/font_size = 9
 text = "CARTUCHO 1 / 3"
 horizontal_alignment = 1
@@ -521,7 +525,7 @@ theme_override_constants/separation = 16
 custom_minimum_size = Vector2(260, 40)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
 theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_play_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_play_btn_hover")
@@ -532,7 +536,7 @@ text = "INSERTAR Y JUGAR"
 custom_minimum_size = Vector2(260, 32)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
+theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
 theme_override_font_sizes/font_size = 9
 theme_override_styles/normal = SubResource("StyleBoxFlat_exit_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_exit_btn_hover")

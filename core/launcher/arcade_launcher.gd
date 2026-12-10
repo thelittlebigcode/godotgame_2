@@ -195,9 +195,9 @@ func _update_music_switch_visual() -> void:
 	var active: bool = not RetroAudio.is_music_muted
 	var bg: StyleBoxFlat = music_switch_btn.get_theme_stylebox("normal") as StyleBoxFlat
 	if bg:
-		bg.bg_color = Color(0.9137, 0.5294, 0.5529, 1.0) if active else Color(0.4980, 0.6863, 0.7686, 0.5)
+		bg.bg_color = Color(1.0, 0.3020, 0.4275, 1.0) if active else Color(0.3608, 0.8824, 0.9020, 0.5)
 	music_switch_knob.position.x = 16.0 if active else 2.0
-	music_status_label.text = "SFX" if active else "MUTE"
+	music_status_label.text = "MUSICA: SI" if active else "MUSICA: NO"
 
 func _on_exit_game_pressed() -> void:
 	Haptics.pulse_medium()

@@ -3,12 +3,12 @@
 [ext_resource type="FontFile" path="res://assets/fonts/retro_arcade.fnt" id="1_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.2392, 0.4353, 0.5569, 0.95)
+bg_color = Color(0.1686, 0.0980, 0.2392, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.4980, 0.6863, 0.7686, 1)
+border_color = Color(0.3608, 0.8824, 0.9020, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -24,7 +24,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.7176, 0.8471, 0.7569, 1)
+border_color = Color(0.4941, 0.8510, 0.3412, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -35,12 +35,12 @@ content_margin_right = 8.0
 content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
-bg_color = Color(0.9137, 0.5294, 0.5529, 0.95)
+bg_color = Color(1.0000, 0.3020, 0.4275, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9686, 0.9451, 0.8902, 1)
+border_color = Color(1.0000, 0.9608, 0.8392, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -56,7 +56,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9686, 0.9451, 0.8902, 1)
+border_color = Color(1.0000, 0.9608, 0.8392, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -69,11 +69,11 @@ content_margin_bottom = 6.0
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 8
-Button/colors/font_color = Color(0.9686, 0.9451, 0.8902, 1)
-Button/colors/font_focus_color = Color(0.9686, 0.9451, 0.8902, 1)
-Button/colors/font_hover_color = Color(0.9686, 0.9451, 0.8902, 1)
-Button/colors/font_hover_pressed_color = Color(0.9686, 0.9451, 0.8902, 1)
-Button/colors/font_pressed_color = Color(0.9686, 0.9451, 0.8902, 1)
+Button/colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
+Button/colors/font_focus_color = Color(1.0000, 0.9608, 0.8392, 1)
+Button/colors/font_hover_color = Color(1.0000, 0.9608, 0.8392, 1)
+Button/colors/font_hover_pressed_color = Color(1.0000, 0.9608, 0.8392, 1)
+Button/colors/font_pressed_color = Color(1.0000, 0.9608, 0.8392, 1)
 Button/styles/disabled = SubResource("StyleBoxFlat_btn_normal")
 Button/styles/focus = SubResource("StyleBoxFlat_btn_focus")
 Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
