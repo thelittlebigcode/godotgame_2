@@ -242,6 +242,7 @@ class BulletData extends RefCounted:
 	var age: float = 0.0
 	var freeze_timer: float = 0.0
 	var homing_timer: float = 0.0
+	var style: int = 0 # 0=normal, 1=dardo láser del Sniper (solo aspecto)
 	func _init(p_pos: Vector2, p_vel: Vector2, p_radius: float = 4.2, p_bounces: int = 0, p_split: float = 0.0, p_wave: float = 0.0, p_freeze: float = 0.0, p_homing: float = 0.0) -> void:
 		pos = p_pos
 		vel = p_vel
@@ -430,6 +431,7 @@ const Boss7Rig := preload("res://minigames/astro_burst/boss7_rig.gd")
 const BossFx := preload("res://minigames/astro_burst/boss_fx.gd")
 const BossExplosion := preload("res://minigames/astro_burst/boss_explosion.gd")
 const EnemySprites := preload("res://minigames/astro_burst/enemy_sprites.gd")
+const LaserFx := preload("res://minigames/astro_burst/laser_fx.gd")
 var fx: Node2D
 var hyper_active_timer: float = 0.0
 var _hyper_burst_cd: float = 0.0
@@ -1928,7 +1930,9 @@ func _update_enemies(delta: float) -> void:
 						var s_origin: Vector2 = e.pos + Vector2(0.0, 10.0)
 						var s_dir: Vector2 = (player_pos - s_origin).normalized()
 						var s_spd: float = 240.0 * (1.0 + float(current_level - 1) * 0.08)
-						enemy_bullets.append(BulletData.new(s_origin, s_dir * s_spd, 4.5))
+						var dart := BulletData.new(s_origin, s_dir * s_spd, 4.5)
+						dart.style = 1
+						enemy_bullets.append(dart)
 						RetroAudio.play_enemy_shot()
 				elif e.pos.y > play_min.y + 16.0 and e.pos.y < play_max.y - 140.0:
 					e.hyper_cd -= delta
@@ -2591,17 +2595,18 @@ func _on_playfield_draw() -> void:
 		var c_prim: Color = c_pal["primary"]
 		var c_comp: Color = c_pal["complement"]
 		var spread3: float = _get_boss3_beam_spread()
-		if boss.hyper_warn_timer > 0.0:
-			var wa3: float = 0.35 + 0.45 * absf(sin(elapsed_time * 26.0))
-			for ang_off in [-spread3, 0.0, spread3]:
-				var dir3 := Vector2(cos(PI * 0.5 + ang_off), sin(PI * 0.5 + ang_off))
-				playfield.draw_line(origin3, origin3 + dir3 * 650.0, Color(c_prim.r, c_prim.g, c_prim.b, wa3), 2.0)
-		elif boss.hyper_beam_timer > 0.0:
-			var bp3: float = 0.8 + 0.2 * sin(elapsed_time * 42.0)
-			for ang_off in [-spread3, 0.0, spread3]:
-				var dir3 := Vector2(cos(PI * 0.5 + ang_off), sin(PI * 0.5 + ang_off))
-				playfield.draw_line(origin3, origin3 + dir3 * 650.0, Color(c_prim.r, c_prim.g, c_prim.b, 0.45 * bp3), 14.0)
-				playfield.draw_line(origin3, origin3 + dir3 * 650.0, Color(c_comp.r, c_comp.g, c_comp.b, 0.95 * bp3), 5.0)
+		for i3 in range(3):
+			var ang3: float = PI * 0.5 + (float(i3) - 1.0) * spread3
+			var dir3 := Vector2(cos(ang3), sin(ang3))
+			# El rayo termina en el borde del área de juego
+			var len3: float = (play_max.y - origin3.y) / maxf(0.2, dir3.y)
+			if absf(dir3.x) > 0.01:
+				var wall3: float = play_max.x if dir3.x > 0.0 else play_min.x
+				len3 = minf(len3, (wall3 - origin3.x) / dir3.x)
+			if boss.hyper_warn_timer > 0.0:
+				LaserFx.warning(playfield, origin3, dir3, len3, 11.0, c_prim, 1.0 - boss.hyper_warn_timer / 0.75, elapsed_time)
+			elif boss.hyper_beam_timer > 0.0:
+				LaserFx.beam(playfield, origin3, dir3, len3, 11.0, c_prim, c_pal["secondary"], 2.2 - boss.hyper_beam_timer, boss.hyper_beam_timer, elapsed_time, i3 * 40)
 
 	if boss != null and boss.level == 5:
 		var by5: float = boss.pos.y + 8.0
@@ -2610,18 +2615,13 @@ func _on_playfield_draw() -> void:
 		var c5_prim: Color = p5["primary"]
 		var c5_sec: Color = p5["secondary"]
 		var c5_comp: Color = p5["complement"]
-		if boss.hyper_warn_timer > 0.0:
-			var wa5: float = 0.35 + 0.45 * absf(sin(elapsed_time * 26.0))
-			for sx5 in [-36.0, 36.0]:
-				var bx5: float = boss.pos.x + sx5
-				playfield.draw_line(Vector2(bx5, by5), Vector2(bx5, play_max.y), Color(c5_comp.r, c5_comp.g, c5_comp.b, wa5), 2.5)
-		elif boss.hyper_beam_timer > 0.0:
-			var bp5: float = 0.8 + 0.2 * sin(elapsed_time * 42.0)
-			for sx5 in [-36.0, 36.0]:
-				var bx5: float = boss.pos.x + sx5
-				playfield.draw_rect(Rect2(bx5 - 14.0, by5, 28.0, bh5), Color(c5_sec.r, c5_sec.g, c5_sec.b, 0.35 * bp5))
-				playfield.draw_rect(Rect2(bx5 - 8.0, by5, 16.0, bh5), Color(c5_prim.r, c5_prim.g, c5_prim.b, 0.72 * bp5))
-				playfield.draw_rect(Rect2(bx5 - 3.0, by5, 6.0, bh5), Color(c5_comp.r, c5_comp.g, c5_comp.b, 0.95 * bp5))
+		for sx5 in [-36.0, 36.0]:
+			var o5 := Vector2(boss.pos.x + sx5, by5)
+			if boss.hyper_warn_timer > 0.0:
+				LaserFx.warning(playfield, o5, Vector2.DOWN, bh5, 15.0, c5_comp, 1.0 - boss.hyper_warn_timer / 0.85, elapsed_time)
+			elif boss.hyper_beam_timer > 0.0:
+				LaserFx.beam(playfield, o5, Vector2.DOWN, bh5, 15.0, c5_prim, c5_sec, 1.8 - boss.hyper_beam_timer, boss.hyper_beam_timer, elapsed_time, int(sx5))
+				LaserFx.impact(playfield, Vector2(o5.x, play_max.y), 15.0, c5_prim, elapsed_time)
 
 	if boss != null and boss.level == 6:
 		var origin6: Vector2 = boss.pos + Vector2(0, 16.0)
@@ -2631,13 +2631,17 @@ func _on_playfield_draw() -> void:
 		var p6: Dictionary = _get_boss_palette(6)
 		var c6_prim: Color = p6["primary"]
 		var c6_sec: Color = p6["secondary"]
+		var len6: float = 650.0
+		if dir6.y > 0.05:
+			len6 = (play_max.y - origin6.y) / dir6.y
+		if absf(dir6.x) > 0.01:
+			var wall6: float = play_max.x if dir6.x > 0.0 else play_min.x
+			len6 = minf(len6, (wall6 - origin6.x) / dir6.x)
 		if boss.hyper_warn_timer > 0.0:
-			var wa6: float = 0.35 + 0.45 * absf(sin(elapsed_time * 26.0))
-			playfield.draw_line(origin6, origin6 + dir6 * 650.0, Color(c6_prim.r, c6_prim.g, c6_prim.b, wa6), 2.5)
+			LaserFx.warning(playfield, origin6, dir6, len6, 12.0, c6_prim, 1.0 - boss.hyper_warn_timer / 0.75, elapsed_time)
 		elif boss.hyper_beam_timer > 0.0:
-			var bp6: float = 0.8 + 0.2 * sin(elapsed_time * 42.0)
-			playfield.draw_line(origin6, origin6 + dir6 * 650.0, Color(c6_prim.r, c6_prim.g, c6_prim.b, 0.45 * bp6), 16.0)
-			playfield.draw_line(origin6, origin6 + dir6 * 650.0, Color(c6_sec.r, c6_sec.g, c6_sec.b, 0.95 * bp6), 6.0)
+			LaserFx.beam(playfield, origin6, dir6, len6, 12.0, c6_prim, c6_sec, 0.75 - boss.hyper_beam_timer, boss.hyper_beam_timer, elapsed_time)
+			LaserFx.impact(playfield, origin6 + dir6 * len6, 8.0, c6_prim, elapsed_time)
 
 	if boss != null and boss.level == 7:
 		var b_offs: Array[float] = [-36.0, 36.0]
@@ -2645,24 +2649,15 @@ func _on_playfield_draw() -> void:
 		if boss.level == 7:
 			b_offs = [-30.0, 30.0]
 			b_y_off = 2.0
-		if boss.hyper_warn_timer > 0.0:
-			var warn_a: float = 0.35 + 0.45 * absf(sin(elapsed_time * 24.0))
-			for sx in b_offs:
-				var start_p := Vector2(boss.pos.x + sx, boss.pos.y + b_y_off)
-				playfield.draw_line(start_p, Vector2(start_p.x, play_max.y), Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, warn_a), 2.0)
-		elif boss.hyper_beam_timer > 0.0:
-			var bpulse: float = 0.8 + 0.2 * sin(elapsed_time * 42.0)
-			var hb_pal: Dictionary = _get_boss_palette(boss.level)
-			var hb_sec: Color = hb_pal["secondary"]
-			var hb_prim: Color = hb_pal["primary"]
-			var hb_comp: Color = hb_pal["complement"]
-			for sx in b_offs:
-				var bx: float = boss.pos.x + sx
-				var by: float = boss.pos.y + b_y_off
-				var bh: float = play_max.y - by
-				playfield.draw_rect(Rect2(bx - 16.0, by, 32.0, bh), Color(hb_sec.r, hb_sec.g, hb_sec.b, 0.35 * bpulse))
-				playfield.draw_rect(Rect2(bx - 9.0, by, 18.0, bh), Color(hb_prim.r, hb_prim.g, hb_prim.b, 0.70 * bpulse))
-				playfield.draw_rect(Rect2(bx - 4.0, by, 8.0, bh), Color(hb_comp.r, hb_comp.g, hb_comp.b, 0.95 * bpulse))
+		var hb_pal: Dictionary = _get_boss_palette(boss.level)
+		for sx in b_offs:
+			var o7 := Vector2(boss.pos.x + sx, boss.pos.y + b_y_off)
+			var len7: float = play_max.y - o7.y
+			if boss.hyper_warn_timer > 0.0:
+				LaserFx.warning(playfield, o7, Vector2.DOWN, len7, 13.0, hb_pal["primary"], 1.0 - boss.hyper_warn_timer / 1.25, elapsed_time)
+			elif boss.hyper_beam_timer > 0.0:
+				LaserFx.beam(playfield, o7, Vector2.DOWN, len7, 13.0, hb_pal["primary"], hb_pal["secondary"], 3.0 - boss.hyper_beam_timer, boss.hyper_beam_timer, elapsed_time, int(sx))
+				LaserFx.impact(playfield, Vector2(o7.x, play_max.y), 13.0, hb_pal["primary"], elapsed_time)
 
 	if hyper_active_timer > 0.0 and selected_ship == 2:
 		var pulse: float = 0.75 + 0.25 * sin(elapsed_time * 50.0)
@@ -2725,6 +2720,9 @@ func _on_playfield_draw() -> void:
 	var col_tail := Color(eb_sec.r, eb_sec.g, eb_sec.b, 0.45)
 	var col_glow := Color(eb_sec.r, eb_sec.g, eb_sec.b, 0.28)
 	for b in enemy_bullets:
+		if b.style == 1:
+			LaserFx.bolt(playfield, b.pos, b.vel, COL_STRAWBERRY, COL_APRICOT, elapsed_time, int(b.get_instance_id() % 997))
+			continue
 		var tail_dir: Vector2 = -b.vel.normalized() if b.vel.length_squared() > 1.0 else Vector2.UP
 		playfield.draw_line(b.pos, b.pos + tail_dir * 8.0, col_tail, b.radius * 1.4)
 		playfield.draw_circle(b.pos, b.radius * 1.9 * orb_pulse, col_glow)
@@ -3082,21 +3080,22 @@ func _draw_enemy(e: EnemyData, _lvl_col: Color) -> void:
 		playfield.draw_rect(Rect2(muzzle - Vector2(2.0, 1.0), Vector2(4.0, 2.0)), COL_VANILLA)
 		playfield.draw_rect(Rect2(muzzle - Vector2(1.0, 2.0), Vector2(2.0, 4.0)), COL_VANILLA)
 
-	# Aviso y hyper-rayo enemigo a partir del nivel 4 (excepto SNIPER)
-	if e.type != EnemyType.SNIPER and e.hyper_warn_timer > 0.0:
-		var wa: float = 0.35 + 0.45 * absf(sin(elapsed_time * 26.0))
-		playfield.draw_circle(pos + Vector2(0.0, 10.0), 5.0, Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, wa))
-		playfield.draw_line(pos + Vector2(0.0, 10.0), Vector2(pos.x, play_max.y), Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, wa), 1.5)
-	elif e.type != EnemyType.SNIPER and e.hyper_beam_timer > 0.0:
-		var ep: float = 0.8 + 0.2 * sin(elapsed_time * 40.0)
-		var ey: float = pos.y + 10.0
-		var eh: float = play_max.y - ey
-		playfield.draw_rect(Rect2(pos.x - 8.0, ey, 16.0, eh), Color(COL_STRAWBERRY.r, COL_STRAWBERRY.g, COL_STRAWBERRY.b, 0.35 * ep))
-		playfield.draw_rect(Rect2(pos.x - 4.0, ey, 8.0, eh), Color(COL_APRICOT.r, COL_APRICOT.g, COL_APRICOT.b, 0.7 * ep))
-		playfield.draw_rect(Rect2(pos.x - 2.0, ey, 4.0, eh), Color(COL_VANILLA.r, COL_VANILLA.g, COL_VANILLA.b, 0.95 * ep))
-
 	if rotated_180:
 		playfield.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# Aviso y hyper-rayo enemigo (en coordenadas de mundo, igual que la colisión)
+	var muzzle_pos: Vector2 = e.pos.round() + Vector2(0.0, 10.0)
+	if e.type == EnemyType.SNIPER:
+		if e.hyper_beam_timer > 0.0:
+			LaserFx.muzzle(playfield, muzzle_pos, COL_STRAWBERRY, elapsed_time)
+		return
+	var beam_len: float = play_max.y - muzzle_pos.y
+	if e.hyper_warn_timer > 0.0:
+		LaserFx.warning(playfield, muzzle_pos, Vector2.DOWN, beam_len, 8.0, COL_STRAWBERRY, 1.0 - e.hyper_warn_timer / 0.9, elapsed_time)
+	elif e.hyper_beam_timer > 0.0:
+		var dur: float = 3.0 if e.type == EnemyType.FORTRESS else 1.1
+		LaserFx.beam(playfield, muzzle_pos, Vector2.DOWN, beam_len, 8.0, COL_STRAWBERRY, COL_APRICOT, dur - e.hyper_beam_timer, e.hyper_beam_timer, elapsed_time, int(e.phase * 100.0))
+		LaserFx.impact(playfield, Vector2(muzzle_pos.x, play_max.y), 8.0, COL_STRAWBERRY, elapsed_time)
 
 func _spawn_meteor() -> void:
 	var x_min: float = play_min.x + 32.0
