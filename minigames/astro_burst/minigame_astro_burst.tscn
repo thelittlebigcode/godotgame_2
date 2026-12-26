@@ -517,118 +517,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="ShipSelectTitle" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
-theme_override_font_sizes/font_size = 15
-text = "ELIGE TU NAVE"
-horizontal_alignment = 1
-
-[node name="DifficultyLabel" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4941, 0.8510, 0.3412, 1)
-theme_override_font_sizes/font_size = 8
-text = "NIVEL DE DIFICULTAD"
-horizontal_alignment = 1
-
-[node name="DifficultyRow" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="ShipSectionLabel" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
-theme_override_font_sizes/font_size = 10
-text = "ELIGE TU NAVE"
-horizontal_alignment = 1
-
-[node name="EscuderoBtn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow"]
-custom_minimum_size = Vector2(0, 30)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
-text = "ESCUDERO
-(BAJO)"
-
-[node name="CaballeroBtn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow"]
-custom_minimum_size = Vector2(0, 30)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = SubResource("StyleBoxFlat_cta_coral")
-text = "CABALLERO
-(MEDIO)"
-
-[node name="GuerreroBtn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow"]
-custom_minimum_size = Vector2(0, 30)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
-theme_override_font_sizes/font_size = 8
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
-text = "GUERRERO
-(ALTO)"
-
-[node name="Ship1Row" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Ship1Preview" type="Control" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship1Row"]
-custom_minimum_size = Vector2(46, 52)
-layout_mode = 2
-script = ExtResource("3_ship_preview")
-ship_id = 1
-
-[node name="Ship1Btn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship1Row"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
-theme_override_font_sizes/font_size = 9
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
-text = "NOVA SPREAD"
-
-[node name="Ship2Row" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Ship2Preview" type="Control" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship2Row"]
-custom_minimum_size = Vector2(46, 52)
-layout_mode = 2
-script = ExtResource("3_ship_preview")
-ship_id = 2
-
-[node name="Ship2Btn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship2Row"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
-theme_override_font_sizes/font_size = 9
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
-text = "RAYO LÁSER"
-
-[node name="Ship3Row" type="HBoxContainer" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Ship3Preview" type="Control" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship3Row"]
-custom_minimum_size = Vector2(46, 52)
-layout_mode = 2
-script = ExtResource("3_ship_preview")
-ship_id = 3
-
-[node name="Ship3Btn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship3Row"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
-theme_override_font_sizes/font_size = 9
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
-text = "ONDA SÓNICA"
-
 [node name="BossTestLabel" type="Label" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4941, 0.8510, 0.3412, 1)
@@ -777,22 +665,6 @@ theme_override_font_sizes/font_size = 8
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
 text = "N7"
 
-[node name="PlayBtn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.12, 0.16, 0.22, 1)
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_play_primary")
-text = "JUGAR"
-
-[node name="CancelBtn" type="Button" parent="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox"]
-custom_minimum_size = Vector2(0, 34)
-layout_mode = 2
-theme_override_colors/font_color = Color(1.0000, 0.9608, 0.8392, 1)
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_seafoam")
-text = "CANCELAR"
-
 [node name="GameOverDimmer" type="ColorRect" parent="HUDLayer/HUD"]
 visible = false
 layout_mode = 1
@@ -872,12 +744,6 @@ text = "EXPULSAR CARTUCHO"
 [connection signal="pressed" from="HUDLayer/HUD/PauseDimmer/Center/PausePanel/VBox/PauseExitBtn" to="." method="_on_exit_pressed"]
 [connection signal="pressed" from="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/ContinueBtn" to="." method="_on_continue_pressed"]
 [connection signal="pressed" from="HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/QuitBtn" to="." method="_on_continue_quit_pressed"]
-[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/EscuderoBtn" to="." method="_on_difficulty_selected" binds= [0]]
-[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/CaballeroBtn" to="." method="_on_difficulty_selected" binds= [1]]
-[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/GuerreroBtn" to="." method="_on_difficulty_selected" binds= [2]]
-[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship1Row/Ship1Btn" to="." method="_on_ship_selected" binds= [1]]
-[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship2Row/Ship2Btn" to="." method="_on_ship_selected" binds= [2]]
-[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship3Row/Ship3Btn" to="." method="_on_ship_selected" binds= [3]]
 [connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B1" to="." method="_on_test_boss_pressed" binds= [1]]
 [connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B2" to="." method="_on_test_boss_pressed" binds= [2]]
 [connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/BossTestRow/B3" to="." method="_on_test_boss_pressed" binds= [3]]
@@ -892,7 +758,5 @@ text = "EXPULSAR CARTUCHO"
 [connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/LevelTestRow/L5" to="." method="_on_test_level_pressed" binds= [5]]
 [connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/LevelTestRow/L6" to="." method="_on_test_level_pressed" binds= [6]]
 [connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/LevelTestRow/L7" to="." method="_on_test_level_pressed" binds= [7]]
-[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/PlayBtn" to="." method="_on_play_pressed"]
-[connection signal="pressed" from="HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/CancelBtn" to="." method="_on_ship_select_cancel_pressed"]
 [connection signal="pressed" from="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox/RetryBtn" to="." method="_on_retry_pressed"]
 [connection signal="pressed" from="HUDLayer/HUD/GameOverDimmer/Center/GameOverPanel/VBox/EjectBtn" to="." method="_on_exit_pressed"]

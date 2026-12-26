@@ -2,7 +2,7 @@ extends Node
 ## Capa común de UX: botones táctiles, foco, animaciones, atrás, confirmaciones y transición.
 
 const SHOW_TEST_TOOLS := false # true para ver los botones de prueba de jefes y niveles
-const ACCENT := Color("#ffd23a")
+const ACCENT := Color("#ffb84c")
 var armed := {}
 
 func _ready() -> void:
@@ -20,19 +20,41 @@ func _setup() -> void:
 	ring.set_border_width_all(3)
 	ring.set_corner_radius_all(6)
 	ring.set_expand_margin_all(3)
+	var dimmer: Control = root.get("ship_select_dimmer") as Control
+	if dimmer == null:
+		return
+	var panel := dimmer.get_node("Center/ShipSelectPanel")
+	var sel := preload("res://core/framework/ship_select_ui.gd").new()
+	sel.game = root
+	var box := panel.get_node("VBox")
+	box.add_child(sel)
+	box.move_child(sel, 0)
+	dimmer.visibility_changed.connect(func() -> void:
+		if dimmer.visible:
+			sel.refresh.call_deferred())
+	if dimmer.visible:
+		sel.refresh.call_deferred()
+	# Jerarquía común: dorado = acción principal
+	var primary := StyleBoxFlat.new()
+	primary.bg_color = ACCENT
+	primary.set_corner_radius_all(6)
+	for n in ["ResumeBtn", "RetryBtn", "ContinueBtn", "NextMissionBtn"]:
+		var p := root.find_child(n, true, false) as Button
+		if p:
+			p.add_theme_stylebox_override("normal", primary)
+			p.add_theme_stylebox_override("hover", primary)
+			for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+				p.add_theme_color_override(c, Color("#2b193d"))
 	for b: Button in root.find_children("*", "Button", true, false):
 		b.add_theme_stylebox_override("focus", ring)
 		var row := str(b.get_parent().name)
-		if not row.ends_with("TestRow") and row != "DifficultyRow" and b.name != &"PauseBtn":
+		if not row.ends_with("TestRow") and b.name != &"PauseBtn":
 			b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, 40.0)
 		b.button_down.connect(_press.bind(b, 0.96))
 		b.button_up.connect(_press.bind(b, 1.0))
 	if not SHOW_TEST_TOOLS:
 		for n in root.find_children("*TestRow", "", true, false) + root.find_children("*TestLabel", "", true, false):
 			n.hide()
-	var dup := root.find_child("ShipSectionLabel", true, false)
-	if dup:
-		dup.hide() # repetía el título
 	for d: Control in root.find_children("*Dimmer", "ColorRect", true, false):
 		d.visibility_changed.connect(_opened.bind(d))
 		if d.visible:
@@ -70,7 +92,7 @@ func _opened(d: Control) -> void:
 	var tw := create_tween().set_parallel()
 	tw.tween_property(p, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(d, "modulate:a", 1.0, 0.12)
-	for n in ["ResumeBtn", "PlayBtn", "RetryBtn", "ContinueBtn", "NextMissionBtn", "CloseSettingsBtn"]:
+	for n in ["ResumeBtn", "RetryBtn", "ContinueBtn", "NextMissionBtn", "CloseSettingsBtn"]:
 		var b := d.find_child(n, true, false) as Button
 		if b:
 			b.grab_focus()
@@ -101,7 +123,11 @@ func _confirm(root: Node, btn_name: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
-	for n in ["CloseSettingsBtn", "CancelBtn"]:
+	if get_parent().is_ship_select:
+		get_viewport().set_input_as_handled()
+		get_parent()._on_ship_select_cancel_pressed()
+		return
+	for n in ["CloseSettingsBtn"]:
 		var b := get_parent().find_child(n, true, false) as Button
 		if b and b.is_visible_in_tree():
 			get_viewport().set_input_as_handled()

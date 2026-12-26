@@ -389,11 +389,6 @@ class BossRig extends Node2D:
 
 @onready var pause_dimmer: ColorRect = $HUDLayer/HUD/PauseDimmer
 @onready var ship_select_dimmer: ColorRect = $HUDLayer/HUD/ShipSelectDimmer
-@onready var diff_escudero_btn: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/EscuderoBtn
-@onready var diff_caballero_btn: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/CaballeroBtn
-@onready var diff_guerrero_btn: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow/GuerreroBtn
-@onready var difficulty_row: HBoxContainer = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/DifficultyRow
-@onready var play_button: Button = $HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/PlayBtn
 @onready var continue_dimmer: ColorRect = $HUDLayer/HUD/ContinueDimmer
 @onready var countdown_label: Label = $HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/CountdownLabel
 @onready var continues_left_label: Label = $HUDLayer/HUD/ContinueDimmer/Center/ContinuePanel/VBox/ContinuesLeftLabel
@@ -523,9 +518,6 @@ func _ready() -> void:
 	continue_dimmer.visible = false
 	pause_dimmer.visible = false
 	ship_select_dimmer.visible = false
-	var empty_focus := StyleBoxEmpty.new()
-	for btn in find_children("*", "Button", true, false):
-		(btn as Button).add_theme_stylebox_override("focus", empty_focus)
 	galaxy_map_dimmer.visible = false
 	alarm_flash.visible = false
 	boss_box.visible = false
@@ -602,33 +594,6 @@ func on_game_start() -> void:
 
 func _apply_locale_texts() -> void:
 	var es: bool = _is_es()
-	if ship_select_dimmer != null:
-		var t := ship_select_dimmer.get_node_or_null("Center/ShipSelectPanel/VBox/ShipSelectTitle") as Label
-		if t: t.text = "ELIGE TU NAVE" if es else "CHOOSE YOUR SHIP"
-		var ssl := ship_select_dimmer.get_node_or_null("Center/ShipSelectPanel/VBox/ShipSectionLabel") as Label
-		if ssl: ssl.text = "ELIGE TU NAVE" if es else "CHOOSE YOUR SHIP"
-		var sub := ship_select_dimmer.get_node_or_null("Center/ShipSelectPanel/VBox/ShipSelectSubtitle") as Label
-		if sub: sub.text = "CADA NAVE TIENE SU PROPIO DISPARO E HYPER RAYO" if es else "EACH SHIP HAS ITS OWN WEAPON & HYPER BEAM"
-		var dl := ship_select_dimmer.get_node_or_null("Center/ShipSelectPanel/VBox/DifficultyLabel") as Label
-		if dl: dl.text = "NIVEL DE DIFICULTAD" if es else "DIFFICULTY LEVEL"
-		if diff_escudero_btn:
-			diff_escudero_btn.text = "<"
-			diff_escudero_btn.custom_minimum_size = Vector2(38, 30)
-			diff_escudero_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		if diff_guerrero_btn:
-			diff_guerrero_btn.text = ">"
-			diff_guerrero_btn.custom_minimum_size = Vector2(38, 30)
-			diff_guerrero_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		_update_difficulty_buttons()
-		var s1 := ship_select_dimmer.get_node_or_null("Center/ShipSelectPanel/VBox/Ship1Row/Ship1Btn") as Button
-		if s1: s1.text = "NAVE 1 · NOVA\nOrbes · Hyper Radial" if es else "SHIP 1 · NOVA\nOrbs · Radial Hyper"
-		var s2 := ship_select_dimmer.get_node_or_null("Center/ShipSelectPanel/VBox/Ship2Row/Ship2Btn") as Button
-		if s2: s2.text = "NAVE 2 · LÁSER\nLáser · Súper Láser" if es else "SHIP 2 · LASER\nLaser · Super Laser"
-		var s3 := ship_select_dimmer.get_node_or_null("Center/ShipSelectPanel/VBox/Ship3Row/Ship3Btn") as Button
-		if s3: s3.text = "NAVE 3 · SÓNICA\nOndas · Maremoto" if es else "SHIP 3 · SONIC\nWaves · Tidal Hyper"
-		if play_button: play_button.text = "JUGAR" if es else "PLAY"
-		var cb := ship_select_dimmer.get_node_or_null("Center/ShipSelectPanel/VBox/CancelBtn") as Button
-		if cb: cb.text = "CANCELAR" if es else "CANCEL"
 	if pause_dimmer != null:
 		var pt := pause_dimmer.get_node_or_null("Center/PausePanel/VBox/PauseTitle") as Label
 		if pt: pt.text = "PAUSA" if es else "PAUSED"
@@ -661,21 +626,8 @@ func _open_ship_select(for_continue: bool) -> void:
 	ship_select_dimmer.visible = true
 	if not for_continue:
 		RetroAudio.play_cartridge_music("res://assets/music/map.mp3", true)
-	play_button.visible = not for_continue
-	difficulty_row.visible = not for_continue
-	_update_ship_selection()
-	_update_difficulty_buttons()
 	if playfield:
 		playfield.queue_redraw()
-
-func _on_difficulty_selected(diff_id: int) -> void:
-	if diff_id == 0:
-		difficulty_level = posmod(difficulty_level - 1, 3)
-	else:
-		difficulty_level = posmod(difficulty_level + 1, 3)
-	Haptics.pulse_light()
-	RetroAudio.play_ui_click()
-	_update_difficulty_buttons()
 
 func _on_ship_select_cancel_pressed() -> void:
 	if not is_ship_select:
@@ -684,40 +636,11 @@ func _on_ship_select_cancel_pressed() -> void:
 	RetroAudio.play_ui_click()
 	is_ship_select = false
 	ship_select_dimmer.visible = false
-	var empty_focus := StyleBoxEmpty.new()
-	for btn in find_children("*", "Button", true, false):
-		(btn as Button).add_theme_stylebox_override("focus", empty_focus)
 	if _ship_select_for_continue:
 		_ship_select_for_continue = false
 		_show_continue_prompt()
 	else:
 		request_exit()
-
-func _update_difficulty_buttons() -> void:
-	var diff_names_es: Array[String] = ["FÁCIL", "NORMAL", "DIFÍCIL"]
-	var diff_names_en: Array[String] = ["EASY", "NORMAL", "HARD"]
-	if diff_escudero_btn:
-		diff_escudero_btn.modulate = Color.WHITE
-		diff_escudero_btn.add_theme_stylebox_override("normal", _get_selection_style(false))
-		diff_escudero_btn.scale = Vector2.ONE
-	if diff_caballero_btn:
-		diff_caballero_btn.text = diff_names_es[difficulty_level] if _is_es() else diff_names_en[difficulty_level]
-		diff_caballero_btn.modulate = Color.WHITE
-		diff_caballero_btn.add_theme_stylebox_override("normal", _get_selection_style(false))
-		diff_caballero_btn.scale = Vector2.ONE
-	if diff_guerrero_btn:
-		diff_guerrero_btn.modulate = Color.WHITE
-		diff_guerrero_btn.add_theme_stylebox_override("normal", _get_selection_style(false))
-		diff_guerrero_btn.scale = Vector2.ONE
-
-func _get_selection_style(selected: bool) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#1A3566") if selected else Color("#2B193D")
-	style.border_color = Color("#5CE1E6")
-	style.set_border_width_all(1)
-	style.border_width_bottom = 3
-	style.set_corner_radius_all(6)
-	return style
 
 func _get_diff_hp_mult() -> float:
 	return 0.43 if difficulty_level == 0 else (1.08 if difficulty_level == 2 else 0.70)
@@ -734,40 +657,18 @@ func _get_diff_spawn_mult() -> float:
 func _get_diff_damage() -> int:
 	return 8 if difficulty_level == 0 else (31 if difficulty_level == 2 else 18)
 
-func _on_ship_selected(ship_id: int) -> void:
+## Única entrada del selector: arranca (o continúa) con la nave elegida.
+func confirm_ship_selection(ship_id: int) -> void:
 	if not is_ship_select:
 		return
 	Haptics.pulse_medium()
 	RetroAudio.play_ui_click()
 	selected_ship = clampi(ship_id, 1, 3)
-	_update_ship_selection()
-	if not _ship_select_for_continue:
-		return
-	_start_selected_ship()
-
-func _update_ship_selection() -> void:
-	var ship_buttons: Array[Button] = [
-		$HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship1Row/Ship1Btn,
-		$HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship2Row/Ship2Btn,
-		$HUDLayer/HUD/ShipSelectDimmer/Center/ShipSelectPanel/VBox/Ship3Row/Ship3Btn
-	]
-	for i in range(ship_buttons.size()):
-		ship_buttons[i].modulate = Color.WHITE
-		ship_buttons[i].add_theme_stylebox_override("normal", _get_selection_style(i + 1 == selected_ship))
-
-func _on_play_pressed() -> void:
-	if not is_ship_select or _ship_select_for_continue:
-		return
-	Haptics.pulse_medium()
-	RetroAudio.play_ui_click()
 	_start_selected_ship()
 
 func _start_selected_ship() -> void:
 	is_ship_select = false
 	ship_select_dimmer.visible = false
-	var empty_focus := StyleBoxEmpty.new()
-	for btn in find_children("*", "Button", true, false):
-		(btn as Button).add_theme_stylebox_override("focus", empty_focus)
 
 	if _ship_select_for_continue:
 		_ship_select_for_continue = false
@@ -801,9 +702,6 @@ func _on_test_boss_pressed(boss_lvl: int) -> void:
 	RetroAudio.play_ui_click()
 	is_ship_select = false
 	ship_select_dimmer.visible = false
-	var empty_focus := StyleBoxEmpty.new()
-	for btn in find_children("*", "Button", true, false):
-		(btn as Button).add_theme_stylebox_override("focus", empty_focus)
 	var target_lvl: int = clampi(boss_lvl, 1, MAX_LEVELS)
 	_start_level(target_lvl)
 	level_intro_timer = 0.0
@@ -820,9 +718,6 @@ func _on_test_level_pressed(lvl: int) -> void:
 	RetroAudio.play_ui_click()
 	is_ship_select = false
 	ship_select_dimmer.visible = false
-	var empty_focus := StyleBoxEmpty.new()
-	for btn in find_children("*", "Button", true, false):
-		(btn as Button).add_theme_stylebox_override("focus", empty_focus)
 	is_active = true
 	var target_lvl: int = clampi(lvl, 1, MAX_LEVELS)
 	_start_level(target_lvl)
@@ -886,9 +781,6 @@ func _reset_state() -> void:
 	continue_dimmer.visible = false
 	pause_dimmer.visible = false
 	ship_select_dimmer.visible = false
-	var empty_focus := StyleBoxEmpty.new()
-	for btn in find_children("*", "Button", true, false):
-		(btn as Button).add_theme_stylebox_override("focus", empty_focus)
 	galaxy_map_dimmer.visible = false
 	alarm_flash.visible = false
 	boss_box.visible = false

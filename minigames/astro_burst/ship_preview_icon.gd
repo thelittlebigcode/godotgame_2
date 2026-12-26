@@ -102,8 +102,6 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var c: Vector2 = size * 0.5 + Vector2(0, 4.0)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(COL_OCEAN.r, COL_OCEAN.g, COL_OCEAN.b, 0.9))
-	draw_rect(Rect2(Vector2.ZERO, size), COL_SKY, false, 1.5)
 
 	var flame_h: float = 3.5 + float(int(_t * 20.0) % 3)
 	match ship_id:
