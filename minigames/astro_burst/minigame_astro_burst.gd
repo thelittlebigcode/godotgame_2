@@ -104,6 +104,14 @@ const BOSS4_BEAM_DURATION: float = 2.4
 const BOSS4_REFUGE_MARGIN: float = 62.0
 const BOSS4_BEAM_HALF_WIDTH: float = 12.0
 const BOSS7_BEAM_MOVE_SPEED: float = 42.0
+const BOSS7_BURST_COUNT: int = 10
+const BOSS7_BURST_INTERVAL: float = 0.09
+const BOSS7_CLOCK_COUNT: int = 6
+const BOSS7_CLOCK_WARN_DURATION: float = 1.0
+const BOSS7_CLOCK_LIFE: float = 5.0
+const BOSS7_CLOCK_SPEED: float = 250.0
+const BOSS7_CLOCK_LENGTH: float = 42.0
+const BOSS7_CLOCK_HALF_WIDTH: float = 3.5
 
 func _get_boss3_beam_spread() -> float:
 	if boss == null or boss.hyper_warn_timer > 0.0:
@@ -318,6 +326,26 @@ class BossData extends RefCounted:
 	var hyper_warn_timer: float = 0.0
 	var hyper_beam_timer: float = 0.0
 	var sweep_dir: float = -1.0
+	var hyper_variant: int = 0
+	var next_hyper_variant: int = 0
+	var burst_shots_left: int = 0
+	var burst_timer: float = 0.0
+
+class BouncingLaserData extends RefCounted:
+	var pos: Vector2
+	var vel: Vector2
+	var length: float
+	var half_width: float
+	var life: float
+	var age: float = 0.0
+	var seed_id: int
+	func _init(p_pos: Vector2, p_vel: Vector2, p_length: float, p_hw: float, p_life: float, p_seed: int) -> void:
+		pos = p_pos
+		vel = p_vel
+		length = p_length
+		half_width = p_hw
+		life = p_life
+		seed_id = p_seed
 
 class ParticleData extends RefCounted:
 	var pos: Vector2
@@ -526,6 +554,7 @@ var powerups: Array[PowerUpData] = []
 var special_prizes: Array[SpecialPrizeData] = []
 var particles: Array[ParticleData] = []
 var magma_blasts: Array[Dictionary] = []
+var bouncing_lasers: Array[BouncingLaserData] = []
 var nova_waves: Array[Dictionary] = []
 var _player_ship_texs: Dictionary = {}
 var _item_texs: Dictionary = {}
@@ -713,6 +742,7 @@ func _start_selected_ship() -> void:
 		_has_touch_target = false
 		player_bullets.clear()
 		enemy_bullets.clear()
+		bouncing_lasers.clear()
 		is_active = true
 		_play_level_music(current_level)
 		_update_hud()
@@ -792,6 +822,7 @@ func _reset_state() -> void:
 	is_continue_prompt = false
 	player_bullets.clear()
 	enemy_bullets.clear()
+	bouncing_lasers.clear()
 	enemies.clear()
 	meteors.clear()
 	meteor_fx.clear()
@@ -826,6 +857,7 @@ func _start_level(lvl: int) -> void:
 	meteor_fx.clear()
 	player_bullets.clear()
 	enemy_bullets.clear()
+	bouncing_lasers.clear()
 	powerups.clear()
 	special_prizes.clear()
 	particles.clear()
@@ -1054,6 +1086,7 @@ func _process(delta: float) -> void:
 	_update_enemies(enemy_delta)
 	_update_meteors(enemy_delta)
 	_update_boss(enemy_delta)
+	_update_bouncing_lasers(enemy_delta)
 	_update_enemy_bullets(enemy_delta)
 	_update_powerups(delta)
 	_update_special_prizes(delta)
@@ -1523,11 +1556,25 @@ func _update_boss(delta: float) -> void:
 						var b_ang: float = PI * 0.5 + ang_off
 						enemy_bullets.append(BulletData.new(origin6, Vector2(cos(b_ang), sin(b_ang)) * 185.0, 6.0, 3))
 
-		# Jefe 7: 2 hyper-rayos especiales de 3s cada 30s mientras se mueven, con luz de preaviso
+		# Jefe 7: ráfagas de 10 balas por cada lado + 2 variantes de hyper-láser
 		if boss.level == 7:
-			var b_offs: Array[float] = [-36.0, 36.0]
-			if boss.level == 7:
-				b_offs = [-30.0, 30.0]
+			# Ráfaga semicircular (en onda: reloj 8, 7, 6, 5, 4) de 10 balas desde cada cañón lateral
+			if boss.burst_shots_left > 0:
+				boss.burst_timer -= delta
+				if boss.burst_timer <= 0.0:
+					boss.burst_timer = BOSS7_BURST_INTERVAL
+					var shot_idx: int = BOSS7_BURST_COUNT - boss.burst_shots_left
+					var t_arc: float = float(shot_idx) / float(maxi(1, BOSS7_BURST_COUNT - 1))
+					# Izquierda barre 8->7->6->5->4 (150°->30°); derecha en espejo 4->5->6->7->8 (30°->150°)
+					var left_ang: float = lerpf(deg_to_rad(150.0), deg_to_rad(30.0), t_arc)
+					var right_ang: float = lerpf(deg_to_rad(30.0), deg_to_rad(150.0), t_arc)
+					enemy_bullets.append(BulletData.new(boss.pos + Vector2(-34.0, 24.0), Vector2(cos(left_ang), sin(left_ang)) * 185.0, 5.2, 0))
+					enemy_bullets.append(BulletData.new(boss.pos + Vector2(34.0, 24.0), Vector2(cos(right_ang), sin(right_ang)) * 185.0, 5.2, 0))
+					if boss_rig != null and boss.burst_shots_left % 3 == 1:
+						boss_rig.trigger_recoil()
+					boss.burst_shots_left -= 1
+
+			var b_offs: Array[float] = [-30.0, 30.0]
 			if boss.hyper_beam_timer > 0.0:
 				boss.hyper_beam_timer = maxf(0.0, boss.hyper_beam_timer - delta)
 				for side_x in b_offs:
@@ -1539,17 +1586,23 @@ func _update_boss(delta: float) -> void:
 				boss.hyper_warn_timer -= delta
 				if boss.hyper_warn_timer <= 0.0:
 					boss.hyper_warn_timer = 0.0
-					boss.hyper_beam_timer = 3.0
+					if boss.hyper_variant == 1:
+						_spawn_boss7_clock_lasers()
+						boss.fire_timer = 2.6
+					else:
+						boss.hyper_beam_timer = 3.0
 					RetroAudio.play_boss_beam()
 					RetroAudio.play_hyper_beam(2)
 					_add_shake(0.4)
-			elif boss.special_beams_left > 0:
+			elif boss.special_beams_left > 0 and bouncing_lasers.is_empty():
 				boss.special_cooldown -= delta
 				if boss.special_cooldown <= 0.0:
 					boss.special_beams_left -= 1
-					boss.hyper_warn_timer = 1.25
+					boss.hyper_variant = boss.next_hyper_variant
+					boss.next_hyper_variant = (boss.next_hyper_variant + 1) % 2
 					boss.special_cooldown = 30.0
 					boss.sweep_dir = -1.0 if boss.pos.x > (play_min.x + play_max.x) * 0.5 else 1.0
+					boss.hyper_warn_timer = BOSS7_CLOCK_WARN_DURATION if boss.hyper_variant == 1 else 1.25
 					RetroAudio.play_boss_warning()
 
 	if boss_rig != null:
@@ -1581,8 +1634,15 @@ func _update_boss(delta: float) -> void:
 	if invuln_timer <= 0.0 and shield_timer <= 0.0 and hyper_active_timer <= 0.0 and boss.pos.distance_to(player_pos) <= 43.0 + PLAYER_HIT_RADIUS:
 		_damage_player()
 
+func _is_boss_hyper_active() -> bool:
+	if boss == null:
+		return false
+	return boss.hyper_warn_timer > 0.0 or boss.hyper_beam_timer > 0.0 or not bouncing_lasers.is_empty()
+
 func _trigger_boss_special() -> void:
 	if boss == null:
+		return
+	if boss.level >= 3 and _is_boss_hyper_active():
 		return
 	var origin: Vector2 = boss.pos + Vector2(0, 20.0)
 	if boss_rig != null:
@@ -1631,18 +1691,26 @@ func _trigger_boss_special() -> void:
 			boss.target_pos = player_pos
 			RetroAudio.play_boss_warning()
 		_:
-			# Jefe 7 (Omega-Core): Juicio Omega (2 Hiper-Láseres + 4 bolas grandes rebotantes)
-			boss.special_lock_timer = 2.85
-			boss.hyper_warn_timer = 0.85
-			boss.fire_timer = 3.0
-			boss.sweep_dir = -1.0 if boss.pos.x > (play_min.x + play_max.x) * 0.5 else 1.0
-			RetroAudio.play_boss_warning()
-			for ang_off in [-0.85, -0.40, 0.40, 0.85]:
-				var o_ang: float = PI * 0.5 + ang_off
-				enemy_bullets.append(BulletData.new(origin, Vector2(cos(o_ang), sin(o_ang)) * 195.0, 8.5, 4))
+			# Jefe 7 (Omega-Core): Alterna entre 2 hiper-láseres rectos y 6 láminas láser rebotantes
+			boss.hyper_variant = boss.next_hyper_variant
+			boss.next_hyper_variant = (boss.next_hyper_variant + 1) % 2
+			if boss.hyper_variant == 1:
+				boss.special_lock_timer = BOSS7_CLOCK_WARN_DURATION + 0.15
+				boss.hyper_warn_timer = BOSS7_CLOCK_WARN_DURATION
+				boss.fire_timer = 2.6
+				RetroAudio.play_boss_warning()
+			else:
+				boss.special_lock_timer = 2.85
+				boss.hyper_warn_timer = 0.85
+				boss.fire_timer = 3.0
+				boss.sweep_dir = -1.0 if boss.pos.x > (play_min.x + play_max.x) * 0.5 else 1.0
+				RetroAudio.play_boss_warning()
+				for ang_off in [-0.85, -0.40, 0.40, 0.85]:
+					var o_ang: float = PI * 0.5 + ang_off
+					enemy_bullets.append(BulletData.new(origin, Vector2(cos(o_ang), sin(o_ang)) * 195.0, 8.5, 4))
 
 func _fire_boss_pattern() -> void:
-	if boss.hyper_warn_timer <= 0.0 and boss.hyper_beam_timer <= 0.0 and boss.special_lock_timer <= 0.0 and randf() < 0.28:
+	if not _is_boss_hyper_active() and boss.special_lock_timer <= 0.0 and randf() < 0.28:
 		_trigger_boss_special()
 		if boss.special_lock_timer > 0.0:
 			return
@@ -1684,7 +1752,7 @@ func _fire_boss_pattern() -> void:
 					enemy_bullets.append(BulletData.new(origin, Vector2(cos(p_ang), sin(p_ang)) * 135.0, 10.5))
 		3:
 			# Jefe 3 (Crion): Espiral, abanico o 3 láseres de cristal largos (con cooldown de 12s)
-			if boss.pattern_step == 2 and boss.special_cooldown <= 0.0:
+			if boss.pattern_step == 2 and boss.special_cooldown <= 0.0 and not _is_boss_hyper_active():
 				boss.special_cooldown = 6.5
 				boss.special_lock_timer = 3.05
 				boss.hyper_warn_timer = 0.75
@@ -1724,11 +1792,18 @@ func _fire_boss_pattern() -> void:
 			if boss.pattern_step == 0:
 				_spawn_ring(origin, 8, -elapsed_time * 1.3, 135.0)
 		_:
-			# Jefe 7 (Omega Eclipse): Espiral de 16 balas + abanico apuntado + refuerzos
-			_spawn_ring(origin, 16, elapsed_time * 2.6, 155.0 * spd_mult)
-			_spawn_fan(origin, (player_pos - origin).angle(), 5 if low_hp else 4, 0.16, 215.0)
-			if boss.pattern_step == 0 and enemies.size() < 2:
-				_spawn_enemy(EnemyType.KAMIKAZE, Vector2(randf_range(play_min.x + 30.0, play_max.x - 30.0), play_min.y - 16.0))
+			# Jefe 7 (Omega Eclipse): Disparos simples reducidos + ráfagas de 10 balas por lado
+			boss.fire_timer = (0.90 if low_hp else 1.20) * _get_diff_fire_cd_mult()
+			if boss.pattern_step == 0:
+				_spawn_ring(origin, 10, elapsed_time * 2.0, 135.0 * spd_mult)
+				if enemies.size() < 2:
+					_spawn_enemy(EnemyType.KAMIKAZE, Vector2(randf_range(play_min.x + 30.0, play_max.x - 30.0), play_min.y - 16.0))
+			elif boss.pattern_step == 1:
+				if boss.burst_shots_left <= 0:
+					boss.burst_shots_left = BOSS7_BURST_COUNT
+					boss.burst_timer = 0.0
+			else:
+				_spawn_fan(origin, (player_pos - origin).angle(), 3, 0.20, 185.0)
 
 func _spawn_fan(origin: Vector2, base_ang: float, count: int, step_rad: float, spd: float) -> void:
 	count = _get_diff_pattern_count(count)
@@ -1761,6 +1836,7 @@ func _defeat_boss() -> void:
 
 	add_score(2000 * current_level)
 	magma_blasts.clear()
+	bouncing_lasers.clear()
 	boss.hyper_warn_timer = 0.0
 	boss.hyper_beam_timer = 0.0
 	boss_box.visible = false
@@ -2227,6 +2303,58 @@ func _collect_powerup(pu: PowerUpData) -> void:
 			_spawn_explosion(pu.pos, COL_SKY, 10)
 
 	_update_hud()
+
+func _spawn_boss7_clock_lasers() -> void:
+	if boss == null:
+		return
+	var pal: Dictionary = _get_boss_palette(7)
+	for k in range(BOSS7_CLOCK_COUNT):
+		var ang: float = deg_to_rad(20.0) + (TAU / float(BOSS7_CLOCK_COUNT)) * float(k)
+		var dir := Vector2(cos(ang), sin(ang))
+		var start_pos: Vector2 = boss.pos + dir * 28.0
+		bouncing_lasers.append(BouncingLaserData.new(start_pos, dir * BOSS7_CLOCK_SPEED, BOSS7_CLOCK_LENGTH, BOSS7_CLOCK_HALF_WIDTH, BOSS7_CLOCK_LIFE, 700 + k * 53))
+	_spawn_explosion(boss.pos, pal["primary"], 12, 165.0, 0.3, 3.5)
+
+func _update_bouncing_lasers(delta: float) -> void:
+	if bouncing_lasers.is_empty():
+		return
+	var can_hit_player: bool = invuln_timer <= 0.0 and shield_timer <= 0.0 and hyper_active_timer <= 0.0
+	var pal7: Dictionary = _get_boss_palette(7)
+	for i in range(bouncing_lasers.size() - 1, -1, -1):
+		var bl: BouncingLaserData = bouncing_lasers[i]
+		bl.life -= delta
+		bl.age += delta
+		if bl.life <= 0.0:
+			_spawn_explosion(bl.pos, pal7["primary"], 5, 110.0, 0.25, 2.5)
+			_swap_remove(bouncing_lasers, i)
+			continue
+		bl.pos += bl.vel * delta
+		var pad: float = bl.half_width + 2.0
+		if bl.pos.x <= play_min.x + pad and bl.vel.x < 0.0:
+			bl.vel.x = -bl.vel.x
+			bl.pos.x = play_min.x + pad
+			_spawn_explosion(bl.pos, pal7["complement"], 3, 90.0, 0.16, 2.0)
+		elif bl.pos.x >= play_max.x - pad and bl.vel.x > 0.0:
+			bl.vel.x = -bl.vel.x
+			bl.pos.x = play_max.x - pad
+			_spawn_explosion(bl.pos, pal7["complement"], 3, 90.0, 0.16, 2.0)
+		if bl.pos.y <= play_min.y + pad and bl.vel.y < 0.0:
+			bl.vel.y = -bl.vel.y
+			bl.pos.y = play_min.y + pad
+			_spawn_explosion(bl.pos, pal7["complement"], 3, 90.0, 0.16, 2.0)
+		elif bl.pos.y >= play_max.y - pad and bl.vel.y > 0.0:
+			bl.vel.y = -bl.vel.y
+			bl.pos.y = play_max.y - pad
+			_spawn_explosion(bl.pos, pal7["complement"], 3, 90.0, 0.16, 2.0)
+		if can_hit_player:
+			var dir: Vector2 = bl.vel.normalized()
+			var tail: Vector2 = bl.pos - dir * (bl.length * 0.5)
+			var head: Vector2 = bl.pos + dir * (bl.length * 0.5)
+			var seg_vec: Vector2 = head - tail
+			var t_proj: float = clampf((player_pos - tail).dot(seg_vec) / maxf(0.001, seg_vec.length_squared()), 0.0, 1.0)
+			var closest: Vector2 = tail + seg_vec * t_proj
+			if player_pos.distance_to(closest) <= bl.half_width + PLAYER_HIT_RADIUS * 0.6:
+				_damage_player()
 
 func _update_enemy_bullets(delta: float) -> void:
 	var shield_or_hyper: bool = shield_timer > 0.0 or hyper_active_timer > 0.0
@@ -2735,20 +2863,50 @@ func _on_playfield_draw() -> void:
 			LaserFx.impact(playfield, origin6 + dir6 * len6, 8.0, c6_prim, elapsed_time)
 
 	if boss != null and boss.level == 7:
-		var b_offs: Array[float] = [-36.0, 36.0]
-		var b_y_off: float = 12.0
-		if boss.level == 7:
-			b_offs = [-30.0, 30.0]
-			b_y_off = 2.0
-		var hb_pal: Dictionary = _get_boss_palette(boss.level)
-		for sx in b_offs:
-			var o7 := Vector2(boss.pos.x + sx, boss.pos.y + b_y_off)
-			var len7: float = play_max.y - o7.y
-			if boss.hyper_warn_timer > 0.0:
-				LaserFx.warning(playfield, o7, Vector2.DOWN, len7, 13.0, hb_pal["primary"], 1.0 - boss.hyper_warn_timer / 1.25, elapsed_time)
-			elif boss.hyper_beam_timer > 0.0:
-				LaserFx.beam(playfield, o7, Vector2.DOWN, len7, 13.0, hb_pal["primary"], hb_pal["secondary"], 3.0 - boss.hyper_beam_timer, boss.hyper_beam_timer, elapsed_time, int(sx))
-				LaserFx.impact(playfield, Vector2(o7.x, play_max.y), 13.0, hb_pal["primary"], elapsed_time)
+		var hb_pal: Dictionary = _get_boss_palette(7)
+		if boss.hyper_variant == 1 and boss.hyper_warn_timer > 0.0:
+			var prog7: float = 1.0 - boss.hyper_warn_timer / BOSS7_CLOCK_WARN_DURATION
+			var w_alpha: float = 0.25 + 0.55 * prog7 * (0.7 + 0.3 * sin(elapsed_time * 32.0))
+			for k7 in range(BOSS7_CLOCK_COUNT):
+				var ang7: float = deg_to_rad(20.0) + (TAU / float(BOSS7_CLOCK_COUNT)) * float(k7)
+				var dir7 := Vector2(cos(ang7), sin(ang7))
+				var o7_ring: Vector2 = boss.pos + dir7 * 22.0
+				var e7_ring: Vector2 = o7_ring + dir7 * (BOSS7_CLOCK_LENGTH + 14.0)
+				playfield.draw_line(o7_ring, e7_ring, Color(1.0, 0.12, 0.22, w_alpha * 0.45), 6.0)
+				playfield.draw_line(o7_ring, e7_ring, Color(1.0, 0.92, 0.94, w_alpha * 0.85), 1.5)
+		else:
+			var b_offs: Array[float] = [-30.0, 30.0]
+			var b_y_off: float = 2.0
+			for sx in b_offs:
+				var o7 := Vector2(boss.pos.x + sx, boss.pos.y + b_y_off)
+				var len7: float = play_max.y - o7.y
+				if boss.hyper_warn_timer > 0.0 and boss.hyper_variant == 0:
+					LaserFx.warning(playfield, o7, Vector2.DOWN, len7, 13.0, hb_pal["primary"], 1.0 - boss.hyper_warn_timer / 1.25, elapsed_time)
+				elif boss.hyper_beam_timer > 0.0:
+					LaserFx.beam(playfield, o7, Vector2.DOWN, len7, 13.0, hb_pal["primary"], hb_pal["secondary"], 3.0 - boss.hyper_beam_timer, boss.hyper_beam_timer, elapsed_time, int(sx))
+					LaserFx.impact(playfield, Vector2(o7.x, play_max.y), 13.0, hb_pal["primary"], elapsed_time)
+
+	if not bouncing_lasers.is_empty():
+		var pulse_bl: float = 0.88 + 0.12 * sin(elapsed_time * 28.0)
+		for bl in bouncing_lasers:
+			var bl_dir: Vector2 = bl.vel.normalized()
+			var bl_half: float = bl.length * 0.5
+			var bl_tail: Vector2 = bl.pos - bl_dir * bl_half
+			var bl_head: Vector2 = bl.pos + bl_dir * bl_half
+			var fade_bl: float = clampf(bl.life / 0.4, 0.0, 1.0)
+			var c_outer := Color(1.0, 0.10, 0.20, 0.24 * fade_bl * pulse_bl)
+			var c_mid := Color(1.0, 0.16, 0.26, 0.58 * fade_bl)
+			var c_body := Color(1.0, 0.06, 0.18, 0.95 * fade_bl)
+			var c_core := Color(1.0, 1.0, 1.0, fade_bl)
+			# Halo rojo luminiscente + línea roja simple + núcleo blanco en todo el centro
+			playfield.draw_line(bl_tail, bl_head, c_outer, 12.0)
+			playfield.draw_line(bl_tail, bl_head, c_mid, 7.0)
+			playfield.draw_line(bl_tail, bl_head, c_body, 4.0)
+			playfield.draw_line(bl_tail, bl_head, c_core, 1.6)
+			playfield.draw_circle(bl_tail, 3.2, c_mid)
+			playfield.draw_circle(bl_head, 3.2, c_mid)
+			playfield.draw_circle(bl_tail, 1.2, c_core)
+			playfield.draw_circle(bl_head, 1.2, c_core)
 
 	if hyper_active_timer > 0.0 and selected_ship == 2:
 		var pulse: float = 0.75 + 0.25 * sin(elapsed_time * 50.0)
