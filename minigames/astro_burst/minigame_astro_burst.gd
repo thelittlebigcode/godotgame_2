@@ -99,11 +99,34 @@ const BOSS_PALETTES: Array[Dictionary] = [
 func _get_boss_palette(lvl: int) -> Dictionary:
 	return BOSS_PALETTES[clampi(lvl - 1, 0, BOSS_PALETTES.size() - 1)]
 
+const BOSS4_WARN_DURATION: float = 0.85
+const BOSS4_BEAM_DURATION: float = 2.4
+const BOSS4_REFUGE_MARGIN: float = 62.0
+const BOSS4_BEAM_HALF_WIDTH: float = 12.0
+const BOSS7_BEAM_MOVE_SPEED: float = 42.0
+
 func _get_boss3_beam_spread() -> float:
 	if boss == null or boss.hyper_warn_timer > 0.0:
-		return deg_to_rad(45.0)
-	var elapsed_beam: float = clampf(2.2 - boss.hyper_beam_timer, 0.0, 0.6)
-	return lerpf(deg_to_rad(45.0), deg_to_rad(30.0), elapsed_beam / 0.6)
+		return deg_to_rad(38.0)
+	var elapsed_beam: float = clampf(2.2 - boss.hyper_beam_timer, 0.0, 0.65)
+	return lerpf(deg_to_rad(38.0), deg_to_rad(16.0), elapsed_beam / 0.65)
+
+func _get_boss4_beam_info() -> Dictionary:
+	var origin: Vector2 = boss.pos + Vector2(0.0, 18.0)
+	var left_x: float = play_min.x + BOSS4_REFUGE_MARGIN
+	var right_x: float = play_max.x - BOSS4_REFUGE_MARGIN
+	# sweep_dir < 0: derecha -> izquierda | sweep_dir > 0: izquierda -> derecha
+	var start_x: float = right_x if boss.sweep_dir < 0.0 else left_x
+	var end_x: float = left_x if boss.sweep_dir < 0.0 else right_x
+	var progress: float = 0.0
+	if boss.hyper_beam_timer > 0.0:
+		progress = clampf(1.0 - boss.hyper_beam_timer / BOSS4_BEAM_DURATION, 0.0, 1.0)
+	var target_x: float = lerpf(start_x, end_x, progress)
+	var target_pos := Vector2(target_x, play_max.y)
+	var dir: Vector2 = (target_pos - origin).normalized()
+	if dir.length_squared() < 0.01:
+		dir = Vector2.DOWN
+	return {"origin": origin, "dir": dir, "target": target_pos}
 
 func _is_es() -> bool:
 	return TranslationServer.get_locale().begins_with("es")
@@ -294,6 +317,7 @@ class BossData extends RefCounted:
 	var special_cooldown: float = 30.0
 	var hyper_warn_timer: float = 0.0
 	var hyper_beam_timer: float = 0.0
+	var sweep_dir: float = -1.0
 
 class ParticleData extends RefCounted:
 	var pos: Vector2
@@ -1340,6 +1364,8 @@ func _spawn_boss() -> void:
 	boss.max_hp = maxi(100, int(round(float(650 + (current_level - 1) * 200) * _get_diff_hp_mult())))
 	boss.hp = boss.max_hp
 	boss.fire_timer = 1.0
+	if current_level == 4:
+		boss.special_cooldown = 3.0
 
 	_clear_boss_rig()
 	boss_rig = BossRig.new()
@@ -1375,7 +1401,20 @@ func _update_boss(delta: float) -> void:
 			boss.entered = true
 			_pick_boss_waypoint()
 	else:
-		if boss.special_lock_timer > 0.0:
+		if boss.level == 7 and boss.hyper_beam_timer > 0.0:
+			if boss.special_lock_timer > 0.0:
+				boss.special_lock_timer = maxf(0.0, boss.special_lock_timer - delta)
+			# Desplazamiento lateral suave durante los dos hyper-láseres para permitir maniobrar
+			boss.pos.x += boss.sweep_dir * BOSS7_BEAM_MOVE_SPEED * delta
+			var min_bx7: float = play_min.x + 56.0
+			var max_bx7: float = play_max.x - 56.0
+			if boss.pos.x <= min_bx7:
+				boss.pos.x = min_bx7
+				boss.sweep_dir = 1.0
+			elif boss.pos.x >= max_bx7:
+				boss.pos.x = max_bx7
+				boss.sweep_dir = -1.0
+		elif boss.special_lock_timer > 0.0:
 			boss.special_lock_timer = maxf(0.0, boss.special_lock_timer - delta)
 		else:
 			boss.move_timer -= delta
@@ -1391,7 +1430,7 @@ func _update_boss(delta: float) -> void:
 		if boss.fire_timer <= 0.0:
 			_fire_boss_pattern()
 
-		# Jefe 3 (Crion): 3 láseres de cristal largos (cierran de 65° a 45° y se mantienen)
+		# Jefe 3 (Crion): 3 láseres de cristal largos (cierran de 38° a 16° y se mantienen)
 		if boss.level == 3:
 			if boss.special_cooldown > 0.0:
 				boss.special_cooldown = maxf(0.0, boss.special_cooldown - delta)
@@ -1415,6 +1454,31 @@ func _update_boss(delta: float) -> void:
 					RetroAudio.play_boss_beam()
 					RetroAudio.play_hyper_beam(2)
 					_add_shake(0.35)
+
+		# Jefe 4 (Vulkan): Rayo hyper-espacial barrido (derecha->izquierda o a veces viceversa)
+		if boss.level == 4:
+			if boss.special_cooldown > 0.0:
+				boss.special_cooldown = maxf(0.0, boss.special_cooldown - delta)
+			if boss.hyper_beam_timer > 0.0:
+				boss.hyper_beam_timer = maxf(0.0, boss.hyper_beam_timer - delta)
+				if invuln_timer <= 0.0 and shield_timer <= 0.0 and hyper_active_timer <= 0.0 and player_pos.y > boss.pos.y + 12.0:
+					var b4_info: Dictionary = _get_boss4_beam_info()
+					var origin4: Vector2 = b4_info["origin"]
+					var dir4: Vector2 = b4_info["dir"]
+					var to_p4: Vector2 = player_pos - origin4
+					var proj4: float = to_p4.dot(dir4)
+					if proj4 > 0.0 and (to_p4 - dir4 * proj4).length() <= BOSS4_BEAM_HALF_WIDTH:
+						_damage_player()
+			elif boss.hyper_warn_timer > 0.0:
+				var center_x4: float = (play_min.x + play_max.x) * 0.5
+				boss.pos.x = lerpf(boss.pos.x, center_x4, clampf(4.5 * delta, 0.0, 1.0))
+				boss.hyper_warn_timer -= delta
+				if boss.hyper_warn_timer <= 0.0:
+					boss.hyper_warn_timer = 0.0
+					boss.hyper_beam_timer = BOSS4_BEAM_DURATION
+					RetroAudio.play_boss_beam()
+					RetroAudio.play_hyper_beam(2)
+					_add_shake(0.4)
 
 		# Jefe 5 (Unit-09): 2 Súper Láseres estacionarios desde sus esferas laterales
 		if boss.level == 5:
@@ -1485,6 +1549,7 @@ func _update_boss(delta: float) -> void:
 					boss.special_beams_left -= 1
 					boss.hyper_warn_timer = 1.25
 					boss.special_cooldown = 30.0
+					boss.sweep_dir = -1.0 if boss.pos.x > (play_min.x + play_max.x) * 0.5 else 1.0
 					RetroAudio.play_boss_warning()
 
 	if boss_rig != null:
@@ -1541,9 +1606,17 @@ func _trigger_boss_special() -> void:
 			boss.fire_timer = 3.2
 			RetroAudio.play_boss_warning()
 		4:
-			# Jefe 4 (Vulkan): Bomba magma gigante que se fragmenta en 12 bolas de fuego
-			enemy_bullets.append(BulletData.new(origin, Vector2(0, 145.0), 12.0, 0, 1.15))
-			_add_shake(0.35)
+			# Jefe 4 (Vulkan): Rayo hyper-espacial barrido (D->I o a veces I->D) o Bomba magma gigante
+			if boss.special_cooldown <= 0.0:
+				boss.special_cooldown = 7.5
+				boss.sweep_dir = -1.0 if randf() < 0.65 else 1.0
+				boss.special_lock_timer = BOSS4_WARN_DURATION + BOSS4_BEAM_DURATION + 0.1
+				boss.hyper_warn_timer = BOSS4_WARN_DURATION
+				boss.fire_timer = BOSS4_WARN_DURATION + BOSS4_BEAM_DURATION + 0.3
+				RetroAudio.play_boss_warning()
+			else:
+				enemy_bullets.append(BulletData.new(origin, Vector2(0, 145.0), 12.0, 0, 1.15))
+				_add_shake(0.35)
 		5:
 			# Jefe 5 (Unit-09): Súper Láser estacionario
 			boss.special_lock_timer = 2.65
@@ -1562,6 +1635,7 @@ func _trigger_boss_special() -> void:
 			boss.special_lock_timer = 2.85
 			boss.hyper_warn_timer = 0.85
 			boss.fire_timer = 3.0
+			boss.sweep_dir = -1.0 if boss.pos.x > (play_min.x + play_max.x) * 0.5 else 1.0
 			RetroAudio.play_boss_warning()
 			for ang_off in [-0.85, -0.40, 0.40, 0.85]:
 				var o_ang: float = PI * 0.5 + ang_off
@@ -2598,15 +2672,32 @@ func _on_playfield_draw() -> void:
 		for i3 in range(3):
 			var ang3: float = PI * 0.5 + (float(i3) - 1.0) * spread3
 			var dir3 := Vector2(cos(ang3), sin(ang3))
-			# El rayo termina en el borde del área de juego
-			var len3: float = (play_max.y - origin3.y) / maxf(0.2, dir3.y)
-			if absf(dir3.x) > 0.01:
-				var wall3: float = play_max.x if dir3.x > 0.0 else play_min.x
-				len3 = minf(len3, (wall3 - origin3.x) / dir3.x)
+			# El rayo llega siempre hasta abajo de la pantalla sin cortarse
+			var bottom_len3: float = (play_max.y - origin3.y) / maxf(0.2, dir3.y)
+			var len3: float = bottom_len3 + 28.0
 			if boss.hyper_warn_timer > 0.0:
 				LaserFx.warning(playfield, origin3, dir3, len3, 11.0, c_prim, 1.0 - boss.hyper_warn_timer / 0.75, elapsed_time)
 			elif boss.hyper_beam_timer > 0.0:
 				LaserFx.beam(playfield, origin3, dir3, len3, 11.0, c_prim, c_pal["secondary"], 2.2 - boss.hyper_beam_timer, boss.hyper_beam_timer, elapsed_time, i3 * 40)
+				var imp3: Vector2 = origin3 + dir3 * bottom_len3
+				if imp3.x >= play_min.x and imp3.x <= play_max.x:
+					LaserFx.impact(playfield, imp3, 11.0, c_prim, elapsed_time)
+
+	if boss != null and boss.level == 4 and (boss.hyper_warn_timer > 0.0 or boss.hyper_beam_timer > 0.0):
+		var b4_info: Dictionary = _get_boss4_beam_info()
+		var origin4: Vector2 = b4_info["origin"]
+		var dir4: Vector2 = b4_info["dir"]
+		var target4: Vector2 = b4_info["target"]
+		var p4: Dictionary = _get_boss_palette(4)
+		var c4_prim: Color = p4["primary"]
+		var c4_sec: Color = p4["secondary"]
+		var c4_comp: Color = p4["complement"]
+		var len4: float = (play_max.y - origin4.y) / maxf(0.2, dir4.y) + 24.0
+		if boss.hyper_warn_timer > 0.0:
+			LaserFx.warning(playfield, origin4, dir4, len4, BOSS4_BEAM_HALF_WIDTH, c4_comp, 1.0 - boss.hyper_warn_timer / BOSS4_WARN_DURATION, elapsed_time)
+		elif boss.hyper_beam_timer > 0.0:
+			LaserFx.beam(playfield, origin4, dir4, len4, BOSS4_BEAM_HALF_WIDTH, c4_prim, c4_sec, BOSS4_BEAM_DURATION - boss.hyper_beam_timer, boss.hyper_beam_timer, elapsed_time, 44)
+			LaserFx.impact(playfield, target4, BOSS4_BEAM_HALF_WIDTH, c4_prim, elapsed_time)
 
 	if boss != null and boss.level == 5:
 		var by5: float = boss.pos.y + 8.0
