@@ -433,6 +433,7 @@ const Boss5Rig := preload("res://minigames/astro_burst/boss5_rig.gd")
 const Boss6Rig := preload("res://minigames/astro_burst/boss6_rig.gd")
 const Boss7Rig := preload("res://minigames/astro_burst/boss7_rig.gd")
 const BossFx := preload("res://minigames/astro_burst/boss_fx.gd")
+const BossExplosion := preload("res://minigames/astro_burst/boss_explosion.gd")
 const EnemySprites := preload("res://minigames/astro_burst/enemy_sprites.gd")
 var fx: Node2D
 var hyper_active_timer: float = 0.0
@@ -449,6 +450,7 @@ var boss_warning_timer: float = 0.0
 var banner_timer: float = 0.0
 var boss: BossData = null
 var boss_rig: BossRig = null
+var boss_explosion: Node2D = null
 
 var heals_spawned_in_level: int = 0
 var max_heals_per_level: int = 3
@@ -476,7 +478,6 @@ var _story_title_label: Label = null
 var _story_text_label: Label = null
 var _story_continue_btn: Button = null
 var boss_death_timer: float = 0.0
-var boss_death_burst_cd: float = 0.0
 var is_victory_flyout: bool = false
 var flyout_timer: float = 0.0
 var flyout_speed: float = 60.0
@@ -1048,21 +1049,10 @@ func _process(delta: float) -> void:
 	# 2. Muerte dramática del Jefe en cámara lenta
 	if is_boss_dying:
 		boss_death_timer -= delta
-		boss_death_burst_cd -= delta
 		_update_particles(delta * 0.22)
 		_update_stars(delta * 0.25)
-		if boss != null:
-			boss.flash = 1.0 if int(boss_death_timer * 20.0) % 2 == 0 else 0.0
-			if boss_rig != null:
-				boss_rig.position = boss.pos
-				boss_rig.update_rig(delta * 0.25, player_pos, 0.0, 0.0, boss.flash)
-			if boss_death_burst_cd <= 0.0:
-				boss_death_burst_cd = 0.26
-				var offset: Vector2 = Vector2(randf_range(-28.0, 28.0), randf_range(-18.0, 18.0))
-				var cols: Array[Color] = [COL_STRAWBERRY, COL_VANILLA, COL_SKY]
-				_spawn_explosion(boss.pos + offset, cols[randi() % cols.size()], 20, 185.0, 0.9, 4.5)
-				RetroAudio.play_explosion()
-				_add_shake(0.35)
+		if boss_explosion != null:
+			boss_explosion.update(delta)
 		if playfield:
 			playfield.queue_redraw()
 		if boss_death_timer <= 0.0:
@@ -1440,6 +1430,9 @@ func _spawn_enemy(etype: EnemyType, start_pos: Vector2, from_side: int = 0) -> v
 	enemies.append(e)
 
 func _clear_boss_rig() -> void:
+	if boss_explosion != null and is_instance_valid(boss_explosion):
+		boss_explosion.queue_free()
+	boss_explosion = null
 	if boss_rig != null and is_instance_valid(boss_rig):
 		boss_rig.queue_free()
 	boss_rig = null
@@ -1799,18 +1792,20 @@ func _defeat_boss() -> void:
 	hyper_active_timer = 0.0
 
 	add_score(2000 * current_level)
+	magma_blasts.clear()
+	boss.hyper_warn_timer = 0.0
+	boss.hyper_beam_timer = 0.0
+	boss_box.visible = false
+	banner_label.visible = false
 	is_active = false
 	is_boss_dying = true
-	boss_death_timer = 2.2
-	boss_death_burst_cd = 0.05
+	boss_death_timer = BossExplosion.DURATION
 
-	_spawn_explosion(b_pos, COL_STRAWBERRY, 32, 190.0, 0.95, 4.8)
-	_spawn_explosion(b_pos + Vector2(-18, -10), COL_VANILLA, 20, 160.0, 0.9, 4.2)
-	_spawn_explosion(b_pos + Vector2(18, 10), COL_SKY, 20, 160.0, 0.9, 4.2)
+	boss_explosion = BossExplosion.new()
+	playfield.add_child(boss_explosion)
+	boss_explosion.setup(self, boss_rig, boss.level, b_pos, _get_boss_palette(boss.level))
 
-	RetroAudio.play_explosion()
 	Haptics.pulse_heavy()
-	_add_shake(0.85)
 	_update_hud()
 
 func _start_victory_flyout() -> void:
